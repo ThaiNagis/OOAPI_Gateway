@@ -1,0 +1,147 @@
+# ============================================================================
+# UNIFIED OOAPI GATEWAY CONFIGURATION
+# ============================================================================
+# This unified gateway consolidates all 13 OOAPI gateways into a single service
+# running on port 8080
+# ============================================================================
+
+server:
+  port: 8888
+
+spring:
+  application:
+    name: unified-ooapi-gateway
+  
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      adjust-dates-to-context-time-zone: false
+    default-property-inclusion: non_null
+
+# ============================================================================
+# LIFERAY BACKEND CONFIGURATION
+# ============================================================================
+liferay:
+  base-url: http://192.168.1.230:8080  # Liferay server URL
+  #base-url: http://localhost:8080
+  auth:
+    username: test@liferay.com
+    password: admin 
+
+  # API Endpoints
+  api:
+    academic-sessions: /o/c/academicsessions
+    associations: /o/c/associations
+    buildings: /o/c/buildings
+    addresses: /o/c/addresses
+    geolocations: /o/c/geoLocations
+    components: /o/c/components
+    courses: /o/c/courses
+    education-specifications: /o/c/educationspecifications
+    groups: /o/c/groups
+    news-feeds: /o/c/newsfeeds
+    news-items: /o/c/newsitems
+    offerings: /o/c/offerings
+    organizations: /o/c/organizations
+    persons: /o/c/persons
+    programs: /o/c/programs
+    rooms: /o/c/rooms
+
+# ============================================================================
+# JWT SECURITY CONFIGURATION
+# ============================================================================
+jwt:
+  secret: YourSuperSecretKeyForJWTTokenGenerationMustBeLongEnough12345678901234567890
+  expiration: 86400000  # 24 hours in milliseconds
+
+# ============================================================================
+# SECURITY CONFIGURATION
+# ============================================================================
+security:
+  # Rate Limiting
+  rate-limit:
+    capacity: 100  # Maximum requests
+    refill-tokens: 100  # Tokens to refill
+    refill-duration: 60  # Duration in seconds
+  
+  # CORS Configuration
+  allowed-origins:
+    - http://localhost:3000
+    - http://localhost:8080
+    - http://localhost:9090
+
+# ============================================================================
+# ACTUATOR - MANAGEMENT & MONITORING
+# ============================================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway,metrics,env,loggers,mappings,beans,conditions
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+  metrics:
+    export:
+      simple:
+        enabled: true
+
+# ============================================================================
+# APPLICATION INFO
+# ============================================================================
+info:
+  app:
+    name: Unified OOAPI Gateway
+    description: Consolidated API Gateway for all OOAPI endpoints - Transforms Liferay APIs to OOAPI format
+    version: 1.0.0
+    author: CTU Team
+  
+  gateway:
+    consolidated-gateways:
+      - academic-sessions
+      - associations
+      - buildings
+      - components
+      - courses
+      - education-specifications
+      - groups
+      - news-feeds
+      - offerings
+      - organizations
+      - persons
+      - programs
+      - rooms
+    
+    total-endpoints: 70+
+    
+    features:
+      - OOAPI Transformation
+      - JWT Authentication
+      - Rate Limiting
+      - CORS Support
+      - Actuator Monitoring
+      - Reactive WebFlux
+      - Pagination Support
+      - Query Parameter Filtering
+      - Debug Endpoints
+
+# ============================================================================
+# LOGGING CONFIGURATION
+# ============================================================================
+logging:
+  level:
+    root: INFO
+    vn.edu.ctu.unified_ooapi_gateway: DEBUG
+    vn.edu.ctu.unified_ooapi_gateway.security: TRACE
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.security.web: DEBUG
+    org.springframework.web.reactive: DEBUG
+  
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

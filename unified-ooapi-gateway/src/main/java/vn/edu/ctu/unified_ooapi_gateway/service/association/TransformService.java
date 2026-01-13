@@ -21,7 +21,7 @@ public class TransformService {
      * Transform Liferay Association to OOAPI format
      */
     public AssociationResponse transformAssociation(LiferayAssociationDTO liferayAssociation, Result result) {
-        log.debug("Transforming association {} to OOAPI format", liferayAssociation.getExternalReferenceCode());
+        log.debug("Transforming association {} to OOAPI format", liferayAssociation.getAssociationID());
         
         return AssociationResponse.builder()
                 .associationId(liferayAssociation.getExternalReferenceCode())
@@ -140,7 +140,7 @@ public class TransformService {
         log.debug("Transforming OOAPI association request to Liferay create request");
         
         return LiferayAssociationCreateRequest.builder()
-                .externalReferenceCode(request.getAssociationId())
+                // Không set externalReferenceCode - để Liferay tự sinh UUID
                 .associationID(request.getAssociationId())
                 .associationType(new KeyName(request.getAssociationType(), request.getAssociationType()))
                 .role(new KeyName(request.getRole(), request.getRole()))

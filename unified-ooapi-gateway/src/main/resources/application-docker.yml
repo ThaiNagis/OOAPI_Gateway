@@ -1,0 +1,49 @@
+# ============================================================================
+# DOCKER PROFILE CONFIGURATION
+# ============================================================================
+# Override application.yml for Docker environment
+
+server:
+  port: 8888
+
+spring:
+  application:
+    name: unified-ooapi-gateway
+
+# ============================================================================
+# LIFERAY BACKEND - DOCKER CONFIGURATION
+# ============================================================================
+liferay:
+  # host.docker.internal allows container to access host machine
+  base-url: ${LIFERAY_BASE_URL:http://host.docker.internal:8080}
+  auth:
+    username: ${LIFERAY_AUTH_USERNAME:test@liferay.com}
+    password: ${LIFERAY_AUTH_PASSWORD:test}
+
+# ============================================================================
+# JWT SECURITY - DOCKER CONFIGURATION
+# ============================================================================
+jwt:
+  secret: ${JWT_SECRET:YourSuperSecretKeyForJWTTokenGenerationMustBeLongEnough12345678901234567890}
+  expiration: ${JWT_EXPIRATION:86400000}
+
+# ============================================================================
+# SECURITY - DOCKER CONFIGURATION
+# ============================================================================
+security:
+  allowed-origins:
+    - http://localhost:3000
+    - http://localhost:8080
+    - http://localhost:9090
+    - http://host.docker.internal:3000
+    - http://host.docker.internal:8080
+
+# ============================================================================
+# LOGGING - DOCKER CONFIGURATION
+# ============================================================================
+logging:
+  level:
+    root: ${LOGGING_LEVEL_ROOT:INFO}
+    vn.edu.ctu.unified_ooapi_gateway: ${LOGGING_LEVEL_VN_EDU_CTU:DEBUG}
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"

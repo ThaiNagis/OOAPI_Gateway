@@ -104,13 +104,13 @@ public class LiferayService {
                 .header("Authorization", getBasicAuthHeader())
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<LiferayResultResponse<LiferayProgramResultDTO>>() {})
-                .map(response -> {
+                .flatMap(response -> {
                     if (response.getItems() != null && !response.getItems().isEmpty()) {
                         log.debug("Found {} program result(s)", response.getItems().size());
-                        return response.getItems().get(0);
+                        return Mono.just(response.getItems().get(0));
                     }
                     log.debug("No program result found for association {}", associationId);
-                    return null;
+                    return Mono.empty();
                 })
                 .doOnError(error -> log.error("Error fetching program result for {}: {}", associationId, error.getMessage()));
     }
@@ -128,13 +128,13 @@ public class LiferayService {
                 .header("Authorization", getBasicAuthHeader())
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<LiferayResultResponse<LiferayCourseResultDTO>>() {})
-                .map(response -> {
+                .flatMap(response -> {
                     if (response.getItems() != null && !response.getItems().isEmpty()) {
                         log.debug("Found {} course result(s)", response.getItems().size());
-                        return response.getItems().get(0);
+                        return Mono.just(response.getItems().get(0));
                     }
                     log.debug("No course result found for association {}", associationId);
-                    return null;
+                    return Mono.empty();
                 })
                 .doOnError(error -> log.error("Error fetching course result for {}: {}", associationId, error.getMessage()));
     }
@@ -152,13 +152,13 @@ public class LiferayService {
                 .header("Authorization", getBasicAuthHeader())
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<LiferayResultResponse<LiferayComponentResultDTO>>() {})
-                .map(response -> {
+                .flatMap(response -> {
                     if (response.getItems() != null && !response.getItems().isEmpty()) {
                         log.debug("Found {} component result(s)", response.getItems().size());
-                        return response.getItems().get(0);
+                        return Mono.just(response.getItems().get(0));
                     }
                     log.debug("No component result found for association {}", associationId);
-                    return null;
+                    return Mono.empty();
                 })
                 .doOnError(error -> log.error("Error fetching component result for {}: {}", associationId, error.getMessage()));
     }

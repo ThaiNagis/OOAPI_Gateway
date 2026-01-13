@@ -9,8 +9,8 @@ import java.util.Map;
 public class LiferayResult {
     private Long id;
     private String externalReferenceCode;
-    private String state;
-    private String pass;
+    private Map<String, String> state;
+    private Map<String, String> pass;
     private String comment;
     private String score;
     private String resultDate;

@@ -99,7 +99,7 @@ public class AssociationService {
                 liferayService.getProgramResult(associationId)
                     .map(transformService::transformProgramResult);
                     
-            case "CourseOfferingAssociation" -> 
+            case "courseOfferingAssociation", "CourseOfferingAssociation" -> 
                 liferayService.getCourseResult(associationId)
                     .map(transformService::transformCourseResult);
                     
@@ -163,7 +163,7 @@ public class AssociationService {
                 liferayService.createProgramResult(transformService.transformProgramResultCreateRequest(association, ooapiResult))
                     .map(transformService::transformProgramResult);
                     
-            case "CourseOfferingAssociation" -> 
+            case "courseOfferingAssociation", "CourseOfferingAssociation" -> 
                 liferayService.createCourseResult(transformService.transformCourseResultCreateRequest(association, ooapiResult))
                     .map(transformService::transformCourseResult);
                     

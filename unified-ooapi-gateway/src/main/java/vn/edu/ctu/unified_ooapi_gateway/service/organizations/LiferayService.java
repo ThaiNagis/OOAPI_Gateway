@@ -404,7 +404,7 @@ public class LiferayService {
         }
         log.debug("Fetching coordinators for course ID: {}", courseId);
         return webClient.get()
-                .uri("/o/c/courses/{id}/coodinators", courseId)
+                .uri("/o/c/courses/{id}/coordinators", courseId)
                 .header("Authorization", authHeader)
                 .retrieve()
                 .bodyToMono(String.class)

@@ -146,7 +146,7 @@ public class LiferayService {
             return Mono.just(new LiferayPersonResponse());
         }
         return webClient.get()
-                .uri("/o/c/courses/{id}/coodinators", courseId)
+                .uri("/o/c/courses/{id}/coordinators", courseId)
                 .header("Authorization", authHeader)
                 .exchangeToMono(resp -> handleResponse(resp, LiferayPersonResponse.class))
                 .doOnError(e -> log.error("Failed to fetch coordinators for course {}", courseId, e))

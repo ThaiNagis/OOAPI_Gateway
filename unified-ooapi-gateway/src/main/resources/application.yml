@@ -23,11 +23,11 @@ spring:
 # LIFERAY BACKEND CONFIGURATION
 # ============================================================================
 liferay:
-  base-url: http://192.168.1.230:8080  # Liferay server URL
+  base-url: http://10.13.136.101:8080  # Liferay server URL
   #base-url: http://localhost:8080
   auth:
     username: test@liferay.com
-    password: admin 
+    password: admin
 
   # API Endpoints
   api:

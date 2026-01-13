@@ -13,8 +13,6 @@ import vn.edu.ctu.unified_ooapi_gateway.dto.rooms.liferay.LiferayRoomResponse;
 
 import java.nio.charset.StandardCharsets;
 
-import java.nio.charset.StandardCharsets;
-
 @Slf4j
 @Service("roomsLiferayService")
 @RequiredArgsConstructor
@@ -103,9 +101,23 @@ public class LiferayService {
      *               - hoÃƒÂ¡Ã‚ÂºÃ‚Â·c ID nÃƒÂ¡Ã‚Â»Ã¢â€žÂ¢i bÃƒÂ¡Ã‚Â»Ã¢â€žÂ¢ Liferay - vÃƒÆ’Ã‚Â­ dÃƒÂ¡Ã‚Â»Ã‚Â¥: "41779"
      */
     public Mono<vn.edu.ctu.unified_ooapi_gateway.dto.rooms.liferay.LiferayRoom> getRoomById(String roomId) {
-        String url = liferayBaseUrl + "/o/c/rooms/" + roomId;
-        
-        log.info("ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â¡ Calling Liferay API for single room: {}", url);
+        if (!StringUtils.hasText(roomId)) {
+            log.debug("Room identifier is null or empty, returning empty");
+            return Mono.empty();
+        }
+
+        final boolean isNumericId = roomId.chars().allMatch(Character::isDigit);
+        final String path;
+        if (isNumericId) {
+            path = "/o/c/rooms/" + roomId;
+            log.info("Fetching room by numeric ID: {}", roomId);
+        } else {
+            String encoded = UriUtils.encodePathSegment(roomId, StandardCharsets.UTF_8);
+            path = "/o/c/rooms/by-external-reference-code/" + encoded;
+            log.info("Fetching room by externalReferenceCode: {}", roomId);
+        }
+
+        String url = liferayBaseUrl + path;
         
         return webClient.get()
                 .uri(url)
@@ -115,7 +127,7 @@ public class LiferayService {
                     log.info("ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ Successfully fetched room: {} ({})", 
                              room != null ? room.getName() : "null", roomId))
                 .doOnError(error -> 
-                    log.error("ÃƒÂ¢Ã‚ÂÃ…â€™ Error fetching room {}: {}", roomId, error.getMessage()));
+                    log.error("ÃƒÂ¢Ã‚ÂÃ…â€™ Error fetching room {}: {}", roomId, error.getMessage()));
     }
 
     /**

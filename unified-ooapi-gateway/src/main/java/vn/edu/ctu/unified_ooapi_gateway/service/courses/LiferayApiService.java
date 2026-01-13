@@ -9,6 +9,7 @@ import reactor.core.publisher.Mono;
 import vn.edu.ctu.unified_ooapi_gateway.dto.courses.liferay.*;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Base64;
 
 @Slf4j
@@ -24,7 +25,10 @@ public class LiferayApiService {
                              @Value("${liferay.base-url}") String baseUrl,
                              @Value("${liferay.auth.username}") String username,
                              @Value("${liferay.auth.password}") String password) {
-        this.webClient = builder.baseUrl(baseUrl).build();
+        this.webClient = builder
+                .baseUrl(baseUrl)
+                .defaultHeaders(headers -> headers.setBasicAuth(username, password))
+                .build();
         this.objectMapper = objectMapper;
         String auth = username + ":" + password;
         this.authHeader = "Basic " + Base64.getEncoder()
@@ -146,7 +150,7 @@ public class LiferayApiService {
             return Mono.just(new LiferayPersonResponse());
         }
         return webClient.get()
-                .uri("/o/c/courses/{id}/coodinators", courseId)
+                .uri("/o/c/courses/{id}/coordinators", courseId)
                 .header("Authorization", authHeader)
                 .exchangeToMono(resp -> handleResponse(resp, LiferayPersonResponse.class))
                 .doOnError(e -> log.error("Failed to fetch coordinators for course {}", courseId, e))

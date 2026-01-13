@@ -575,12 +575,20 @@ public class TransformService {
                     getResultIfNeeded(lfAssoc)
                         .map(result -> buildOOAPIAssociation(lfAssoc, null, result, null))
                         .switchIfEmpty(Mono.just(buildOOAPIAssociation(lfAssoc, null, null, null)))
-                );
+                )
+                .onErrorResume(e -> {
+                    log.error("Error transforming association {}: {}. Returning basic association", lfAssoc.getId(), e.getMessage());
+                    return Mono.just(buildOOAPIAssociation(lfAssoc, null, null, null));
+                });
         }
         
         return getResultIfNeeded(lfAssoc)
             .map(result -> buildOOAPIAssociation(lfAssoc, null, result, null))
-            .switchIfEmpty(Mono.just(buildOOAPIAssociation(lfAssoc, null, null, null)));
+            .switchIfEmpty(Mono.just(buildOOAPIAssociation(lfAssoc, null, null, null)))
+            .onErrorResume(e -> {
+                log.error("Error getting result for association {}: {}. Returning basic association", lfAssoc.getId(), e.getMessage());
+                return Mono.just(buildOOAPIAssociation(lfAssoc, null, null, null));
+            });
     }
     
     private Mono<OOAPIAcademicSessionSimple> getAcademicSessionIfNeeded(LiferayOffering offering) {
@@ -596,17 +604,56 @@ public class TransformService {
         return Mono.empty();
     }
     
+    /**
+     * Lấy result dựa trên associationType
+     * - programOfferingAssociation → getProgramResult
+     * - courseOfferingAssociation → getCourseResult  
+     * - componentOfferingAssociation → getComponentResult
+     */
     private Mono<OOAPIResult> getResultIfNeeded(LiferayAssociation lfAssoc) {
-        if (lfAssoc.getR_resultAssociation_c_resultId() != null && 
-            lfAssoc.getR_resultAssociation_c_resultId() > 0) {
-            return associationService.getResult(lfAssoc.getR_resultAssociation_c_resultId())
-                .map(this::transformResult)
-                .onErrorResume(e -> {
-                    log.warn("Error fetching result: {}", e.getMessage());
-                    return Mono.empty();
-                });
+        if (lfAssoc.getId() == null || lfAssoc.getAssociationType() == null) {
+            return Mono.empty();
         }
-        return Mono.empty();
+        
+        String assocType = getMapValue(lfAssoc.getAssociationType(), "key");
+        if (assocType == null || assocType.isEmpty()) {
+            return Mono.empty();
+        }
+        
+        log.info("🔍 Getting result for association {} with type: {}", lfAssoc.getId(), assocType);
+        
+        // So sánh case-insensitive vì Liferay có thể trả về "CourseOfferingAssociation" hoặc "courseOfferingAssociation"
+        String assocTypeLower = assocType.toLowerCase();
+        Mono<LiferayResultResponse> resultMono;
+        
+        if (assocTypeLower.contains("program")) {
+            log.info("📚 Fetching PROGRAM result for association {}", lfAssoc.getId());
+            resultMono = associationService.getProgramResult(lfAssoc.getId());
+        } else if (assocTypeLower.contains("course")) {
+            log.info("📖 Fetching COURSE result for association {}", lfAssoc.getId());
+            resultMono = associationService.getCourseResult(lfAssoc.getId());
+        } else if (assocTypeLower.contains("component")) {
+            log.info("📝 Fetching COMPONENT result for association {}", lfAssoc.getId());
+            resultMono = associationService.getComponentResult(lfAssoc.getId());
+        } else {
+            log.warn("❌ Unknown association type: {}", assocType);
+            return Mono.empty();
+        }
+        
+        return resultMono
+            .flatMap(response -> {
+                if (response.getItems() != null && !response.getItems().isEmpty()) {
+                    LiferayResult firstResult = response.getItems().get(0);
+                    log.info("✅ Found result: {} for association {}", firstResult.getId(), lfAssoc.getId());
+                    return Mono.just(transformResult(firstResult));
+                }
+                log.warn("⚠️ No result items found for association {}", lfAssoc.getId());
+                return Mono.empty();
+            })
+            .onErrorResume(e -> {
+                log.error("❌ Error fetching {} result for association {}: {}", assocType, lfAssoc.getId(), e.getMessage());
+                return Mono.empty();
+            });
     }
     
     private OOAPIAssociation buildOOAPIAssociation(LiferayAssociation lfAssoc, 
@@ -643,8 +690,8 @@ public class TransformService {
         }
         
         return OOAPIResult.builder()
-            .state(lfResult.getState())
-            .pass(lfResult.getPass())
+            .state(getMapValue(lfResult.getState(), "key"))
+            .pass(getMapValue(lfResult.getPass(), "key"))
             .comment(lfResult.getComment())
             .score(lfResult.getScore())
             .resultDate(convertDateFormat(lfResult.getResultDate()))
@@ -703,7 +750,8 @@ public class TransformService {
                 return Flux.fromIterable(addrResp.getItems())
                     .flatMap(addr -> {
                         if (addr.getId() != null) {
-                            return liferayService.getGeolocationsForAddress(addr.getId())
+                            // Sử dụng associationService.getGeoLocationsByAddress
+                            return associationService.getGeoLocationsByAddress(addr.getId())
                                 .map(geoResp -> {
                                     if (geoResp.getItems() != null && !geoResp.getItems().isEmpty()) {
                                         return buildOOAPIAddress(addr, geoResp.getItems().get(0));

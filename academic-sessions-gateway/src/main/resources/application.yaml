@@ -1,0 +1,66 @@
+#spring.application.name=Academic Sessions OOAPI Gateway
+server:
+  port: 9091 #9010
+
+spring:
+  application:
+    name: academic-sessions-ooapi-gateway
+  
+
+# Liferay Configuration
+liferay:
+  # base-url: http://localhost:8080
+  base-url: http://172.16.40.186:8080
+  # api:
+  #   buildings: /o/c/buildings
+  #   addresses: /o/c/addresses
+  #   geolocations: /o/c/geoLocations
+  auth:
+    username: test@liferay.com
+    # password: 123
+    password: admin 
+
+# Logging
+logging:
+  level:
+    root: INFO
+    ctu.edu.vn.academic_sessions_gateway: DEBUG
+    ctu.edu.vn.academic_sessions_gateway.security: TRACE
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.security.web: DEBUG
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n"
+
+# Actuator - Management & Monitoring Endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        # Expose tất cả endpoints quan trọng cho quản trị
+        include: health,info,gateway,metrics,env,loggers,mappings
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always  # Hiển thị chi tiết health
+    gateway:
+      enabled: true  # Enable gateway management endpoints
+  metrics:
+    export:
+      simple:
+        enabled: true
+
+# Application Info - Hiển thị trong /actuator/info
+info:
+  app:
+    name: Academic Sessions OOAPI Gateway
+    description: API Gateway for transforming Liferay Academic Sessions API to OOAPI format
+    version: 0.0.1-SNAPSHOT
+    author: CTU Team
+  gateway:
+    routes-count: 1
+    features:
+      - OOAPI Transformation
+      - Academic Sessions Management
+      - Actuator REST API
+

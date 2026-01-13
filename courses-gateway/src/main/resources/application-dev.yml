@@ -1,0 +1,5 @@
+# Thêm log level DEBUG để xem chi tiết
+logging:
+  level:
+    vn.edu.ctu.courses_gateway: DEBUG
+    org.springframework.web.reactive: DEBUG

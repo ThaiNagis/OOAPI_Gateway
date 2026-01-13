@@ -1,0 +1,10 @@
+{
+  "associationId": "simple-test-999",
+  "associationType": "programOfferingAssociation",
+  "role": "student",
+  "state": "queued",
+  "remoteState": "inProgress",
+  "ext": {},
+  "person": "650801df-f4dd-43da-4efa-c954050b8c07",
+  "offering": "fba7a601-ee61-6b0b-37a9-2783f72e5311"
+}

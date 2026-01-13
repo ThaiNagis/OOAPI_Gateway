@@ -1,0 +1,1085 @@
+package vn.edu.ctu.person_gateway.service;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import vn.edu.ctu.person_gateway.dto.liferay.*;
+import vn.edu.ctu.person_gateway.dto.ooapi.*;
+
+import java.util.*;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class TransformService {
+
+    private final LiferayService liferayService;
+    private final AssociationLiferayService associationService;
+
+    public Mono<OOAPIPersonResponse> transformToOOAPI() {
+        log.info("🚀 Starting Person transformation...");
+        return liferayService.getPersons()
+            .flatMap(liferayResp -> {
+                if (liferayResp.getItems() == null) return Mono.just(buildEmptyResponse());
+                
+                return Flux.fromIterable(liferayResp.getItems())
+                    .flatMap(this::transformSinglePerson)
+                    .collectList()
+                    .map(items -> buildResponse(liferayResp, items));
+            });
+    }
+
+    public Mono<OOAPIPersonResponse> transformToOOAPI(String primaryCode, Integer pageSize, 
+                                                       Integer pageNumber, String consumer, 
+                                                       String q, String affiliations, String sort) {
+        log.info("🚀 Starting Person transformation with params - primaryCode: {}, pageSize: {}, pageNumber: {}, q: {}, affiliations: {}, sort: {}", 
+                 primaryCode, pageSize, pageNumber, q, affiliations, sort);
+        
+        return liferayService.getPersons(primaryCode, pageSize, pageNumber, consumer, q, affiliations, sort)
+            .flatMap(liferayResp -> {
+                if (liferayResp.getItems() == null) return Mono.just(buildEmptyResponse());
+                
+                return Flux.fromIterable(liferayResp.getItems())
+                    .flatMap(person -> transformSinglePerson(person, consumer))
+                    .collectList()
+                    .map(items -> buildResponse(liferayResp, items));
+            });
+    }
+
+    private Mono<OOAPIPerson> transformSinglePerson(LiferayPerson lfPerson) {
+        return transformSinglePerson(lfPerson, null);
+    }
+
+    private Mono<OOAPIPerson> transformSinglePerson(LiferayPerson lfPerson, String consumerKey) {
+        // 1. Gọi API lấy Address cho Person này
+        return liferayService.getAddressesForPerson(lfPerson.getId())
+            .flatMap(addrResp -> {
+                // Nếu có address, lấy cái đầu tiên để xử lý (OOAPI Person chỉ chứa 1 address object)
+                if (addrResp.getItems() != null && !addrResp.getItems().isEmpty()) {
+                    LiferayAddress firstAddr = addrResp.getItems().get(0);
+                    // 2. Gọi tiếp API lấy Geolocation cho Address này
+                    return liferayService.getGeolocationsForAddress(firstAddr.getId())
+                        .map(geoResp -> {
+                            LiferayGeolocation geo = (geoResp.getItems() != null && !geoResp.getItems().isEmpty()) 
+                                ? geoResp.getItems().get(0) : null;
+                            return buildOOAPIAddress(firstAddr, geo);
+                        });
+                } else {
+                    return Mono.justOrEmpty(null); // Không có address
+                }
+            })
+            .map(ooapiAddress -> buildOOAPIPerson(lfPerson, ooapiAddress, consumerKey))
+            .defaultIfEmpty(buildOOAPIPerson(lfPerson, null, consumerKey)); // Nếu không có address, vẫn trả về person
+    }
+
+    private OOAPIAddress buildOOAPIAddress(LiferayAddress lfAddr, LiferayGeolocation lfGeo) {
+        GeoLocation geo = null;
+        if (lfGeo != null) {
+            geo = GeoLocation.builder()
+                .latitude(lfGeo.getLatitude())
+                .longitude(lfGeo.getLongtituede()) // Lỗi chính tả từ Liferay
+                .build();
+        }
+        
+        // Lấy additional string
+        List<LocalizedString> additional = new ArrayList<>();
+        if (lfAddr.getAdditional() != null) {
+            additional.add(LocalizedString.builder().language("vi-VN").value(lfAddr.getAdditional()).build());
+        }
+
+        String type = "postal";
+        if (lfAddr.getType() != null && lfAddr.getType().containsKey("key")) {
+            type = lfAddr.getType().get("key");
+        }
+
+        return OOAPIAddress.builder()
+            .addressType(type)
+            .street(lfAddr.getStreet())
+            .streetNumber(lfAddr.getStreetNumber() != null ? String.valueOf(lfAddr.getStreetNumber()) : null)
+            .city(lfAddr.getCity())
+            .postalCode(lfAddr.getPostalCode())
+            .countryCode(lfAddr.getCountryCode())
+            .additional(additional)
+            .geolocation(geo)
+            .ext(new HashMap<>())
+            .build();
+    }
+
+    private OOAPIPerson buildOOAPIPerson(LiferayPerson lf, OOAPIAddress address) {
+        return buildOOAPIPerson(lf, address, null);
+    }
+
+    private OOAPIPerson buildOOAPIPerson(LiferayPerson lf, OOAPIAddress address, String consumerKey) {
+        // Affiliations: Liferay trả về object {key, name}, OOAPI cần List<String> [key]
+        List<String> affiliations = new ArrayList<>();
+        if (lf.getAffiliations() != null && lf.getAffiliations().containsKey("key")) {
+            affiliations.add(lf.getAffiliations().get("key"));
+        }
+
+        // Gender
+        String gender = "unknown";
+        if (lf.getGender() != null && lf.getGender().containsKey("key")) {
+            gender = lf.getGender().get("key");
+        }
+
+        // Other Codes
+        List<Code> otherCodes = new ArrayList<>();
+        if (lf.getOtherCodes() != null) {
+            otherCodes.add(Code.builder().codeType("legacy").code(lf.getOtherCodes()).build());
+        }
+        otherCodes.add(Code.builder().codeType("liferayId").code(String.valueOf(lf.getId())).build());
+
+        // Date substring (yyyy-MM-dd)
+        String dob = (lf.getDateOfBirth() != null && lf.getDateOfBirth().length() >= 10) 
+                     ? lf.getDateOfBirth().substring(0, 10) : null;
+
+        // Consumers
+        List<Consumer> consumers = new ArrayList<>();
+        if (consumerKey != null && !consumerKey.isEmpty()) {
+            consumers.add(Consumer.builder().consumerKey(consumerKey).build());
+        }
+        
+        // Language of choice: Liferay String → OOAPI List<String>
+        List<String> languageOfChoice = new ArrayList<>();
+        if (lf.getLanguageOfChoice() != null && !lf.getLanguageOfChoice().isEmpty()) {
+            languageOfChoice.add(lf.getLanguageOfChoice());
+        }
+
+        return OOAPIPerson.builder()
+            .personId(lf.getExternalReferenceCode())
+            .primaryCode(PrimaryCode.builder().codeType("identifier").code(lf.getPersonId()).build())
+            .givenName(lf.getGivenName())
+            .surname(lf.getSurname())
+            .surnamePrefix(lf.getSurnamePrefix())
+            .displayName(lf.getDisplayName())
+            .initials(lf.getInitials())
+            .dateOfBirth(dob)
+            .cityOfBirth(lf.getCityOfBirth())
+            .countryOfBirth(lf.getCountryOfBirth())
+            .nationality(lf.getNationality())
+            .activeEnrollment(lf.getActiveEnrollment())
+            .affiliations(affiliations)
+            .mail(lf.getMail())
+            .secondaryMail(lf.getSecondaryMail())
+            .telephoneNumber(lf.getTelephoneNumber())
+            .mobileNumber(lf.getMobileNumber())
+            .gender(gender)
+            .titlePrefix(lf.getTitlePrefix())
+            .titleSuffix(lf.getTitleSuffix())
+            .office(lf.getOffice())
+            .iceName(lf.getICEName())  // Liferay: iCEName
+            .icePhoneNumber(lf.getICEPhoneNumber())  // Liferay: iCEPhoneNumber
+            .iceRelation(lf.getICERelation())  // Liferay: iCERelation
+            .languageOfChoice(languageOfChoice.isEmpty() ? null : languageOfChoice)
+            .address(address) // Gắn address đã gộp (hoặc null)
+            .otherCodes(otherCodes)
+            .consumers(consumers)
+            .ext(new HashMap<>())
+            .build();
+    }
+
+    private OOAPIPersonResponse buildResponse(LiferayPersonResponse lf, List<OOAPIPerson> items) {
+        return OOAPIPersonResponse.builder()
+            .pageSize(lf.getPageSize())
+            .pageNumber(lf.getPage())
+            .totalPages(lf.getLastPage())
+            .hasNextPage(lf.getPage() < lf.getLastPage())
+            .hasPreviousPage(lf.getPage() > 1)
+            .items(items)
+            .ext(new HashMap<>())
+            .build();
+    }
+    
+    private OOAPIPersonResponse buildEmptyResponse() {
+        return OOAPIPersonResponse.builder().items(new ArrayList<>()).build();
+    }
+
+    // ========== REVERSE TRANSFORMATION: OOAPI → LIFERAY ==========
+
+    /**
+     * Tạo Person mới: Transform OOAPI request → Liferay format và thực hiện nested creates
+     */
+    public Mono<OOAPIPersonCreateResponse> createPersonFromOOAPI(OOAPIPersonRequest request) {
+        log.info("🚀 Starting Person creation from OOAPI request...");
+        
+        // 1. Transform OOAPI → Liferay Person
+        LiferayPerson liferayPerson = buildLiferayPerson(request);
+        
+        // 2. Build person với addresses nested array nếu có
+        if (request.getAddress() != null) {
+            List<LiferayAddress> addresses = new ArrayList<>();
+            addresses.add(buildLiferayAddress(request.getAddress()));
+            liferayPerson.setAddresses(addresses);
+            log.debug("📍 Added address to person object");
+        }
+        
+        // 3. Tạo Person trong Liferay (với addresses nếu có)
+        return liferayService.createPerson(liferayPerson)
+            .map(createdPerson -> {
+                log.info("✅ Person created with ID: {}", createdPerson.getId());
+                boolean hasAddress = request.getAddress() != null;
+                return buildCreateResponse(createdPerson, hasAddress);
+            })
+            .doOnSuccess(resp -> log.info("✅ Person creation completed: {}", resp.getPersonId()))
+            .doOnError(e -> log.error("❌ Error creating person: {}", e.getMessage()));
+    }
+    
+    /**
+     * GET /persons/{personId}
+     * Lấy thông tin 1 person theo ID
+     */
+    public Mono<OOAPIPerson> getPersonByIdFromOOAPI(String personId) {
+        log.info("🔍 Getting person by ID: {}", personId);
+        
+        return liferayService.getPersonById(personId)
+            .flatMap(this::transformSinglePerson)
+            .doOnSuccess(person -> log.info("✅ Person retrieved: {}", personId))
+            .doOnError(e -> log.error("❌ Error getting person {}: {}", personId, e.getMessage()));
+    }
+
+    /**
+     * Transform OOAPI PersonRequest → Liferay Person format
+     */
+    private LiferayPerson buildLiferayPerson(OOAPIPersonRequest req) {
+        LiferayPerson lf = new LiferayPerson();
+        
+        // Basic info
+        if (req.getPrimaryCode() != null) {
+            lf.setPersonId(req.getPrimaryCode().getCode()); // Map primaryCode.code → personId
+            lf.setPrimaryCode(req.getPrimaryCode().getCode()); // Map to primaryCode field
+        }
+        lf.setGivenName(req.getGivenName());
+        lf.setSurname(req.getSurname());
+        lf.setSurnamePrefix(req.getSurnamePrefix());
+        lf.setDisplayName(req.getDisplayName());
+        lf.setInitials(req.getInitials());
+        lf.setActiveEnrollment(req.getActiveEnrollment());
+        
+        // Dates - OOAPI: yyyy-MM-dd, Liferay: yyyy-MM-ddTHH:mm:ss.SSSZ
+        if (req.getDateOfBirth() != null) {
+            lf.setDateOfBirth(req.getDateOfBirth() + "T00:00:00.000Z");
+        }
+        if (req.getDateOfNationality() != null) {
+            lf.setDateOfNationality(req.getDateOfNationality() + "T00:00:00.000Z");
+        }
+        
+        lf.setCityOfBirth(req.getCityOfBirth());
+        lf.setCountryOfBirth(req.getCountryOfBirth());
+        lf.setNationality(req.getNationality());
+        
+        // Affiliations: OOAPI List<String> → Liferay {key, name}
+        if (req.getAffiliations() != null && !req.getAffiliations().isEmpty()) {
+            Map<String, String> affiliationMap = new HashMap<>();
+            String key = req.getAffiliations().get(0); // Lấy affiliation đầu tiên
+            affiliationMap.put("key", key);
+            affiliationMap.put("name", capitalizeFirst(key));
+            lf.setAffiliations(affiliationMap);
+        }
+        
+        // Contact
+        lf.setMail(req.getMail());
+        lf.setSecondaryMail(req.getSecondaryMail());
+        lf.setTelephoneNumber(req.getTelephoneNumber());
+        lf.setMobileNumber(req.getMobileNumber());
+        
+        // Gender: OOAPI String → Liferay {key, name}
+        if (req.getGender() != null) {
+            Map<String, String> genderMap = new HashMap<>();
+            genderMap.put("key", req.getGender());
+            genderMap.put("name", getGenderName(req.getGender()));
+            lf.setGender(genderMap);
+        }
+        
+        lf.setTitlePrefix(req.getTitlePrefix());
+        lf.setTitleSuffix(req.getTitleSuffix());
+        lf.setOffice(req.getOffice());
+        
+        // ICE contact - Map to Liferay field names (iCEName, iCEPhoneNumber, iCERelation)
+        lf.setICEName(req.getIceName());
+        lf.setICEPhoneNumber(req.getIcePhoneNumber());
+        lf.setICERelation(req.getIceRelation());
+        
+        // Language of choice: OOAPI List<String> → Liferay String (first language)
+        if (req.getLanguageOfChoice() != null && !req.getLanguageOfChoice().isEmpty()) {
+            lf.setLanguageOfChoice(req.getLanguageOfChoice().get(0));
+        }
+        
+        // Other codes
+        if (req.getOtherCodes() != null && !req.getOtherCodes().isEmpty()) {
+            lf.setOtherCodes(req.getOtherCodes().get(0).getCode());
+        }
+        
+        return lf;
+    }
+
+    /**
+     * Transform OOAPI Address → Liferay Address
+     */
+    private LiferayAddress buildLiferayAddress(OOAPIAddress addr) {
+        LiferayAddress lf = new LiferayAddress();
+        
+        lf.setStreet(addr.getStreet());
+        if (addr.getStreetNumber() != null) {
+            try {
+                lf.setStreetNumber(Integer.parseInt(addr.getStreetNumber()));
+            } catch (NumberFormatException e) {
+                lf.setStreetNumber(0);
+            }
+        }
+        lf.setCity(addr.getCity());
+        lf.setPostalCode(addr.getPostalCode());
+        lf.setCountryCode(addr.getCountryCode());
+        
+        // Additional
+        if (addr.getAdditional() != null && !addr.getAdditional().isEmpty()) {
+            lf.setAdditional(addr.getAdditional().get(0).getValue());
+        }
+        
+        // Type: OOAPI String → Liferay {key, name} (REQUIRED by Liferay)
+        // Valid values: teaching, visit, permanent, temporary, boarding, contact
+        Map<String, String> typeMap = new HashMap<>();
+        if (addr.getAddressType() != null && !addr.getAddressType().isEmpty()) {
+            String key = addr.getAddressType().toLowerCase();
+            typeMap.put("key", key);
+            typeMap.put("name", getAddressTypeName(key));
+        } else {
+            // Default to "permanent" (Thường trú) if not provided
+            typeMap.put("key", "permanent");
+            typeMap.put("name", "Thường trú");
+        }
+        lf.setType(typeMap);
+        
+        // Geolocation nested array
+        if (addr.getGeolocation() != null) {
+            List<LiferayGeolocation> geolocations = new ArrayList<>();
+            geolocations.add(buildLiferayGeolocation(addr.getGeolocation()));
+            lf.setGeolocations(geolocations);
+            log.debug("🌍 Added geolocation to address");
+        }
+        
+        return lf;
+    }
+
+    /**
+     * Transform OOAPI Geolocation → Liferay Geolocation
+     */
+    private LiferayGeolocation buildLiferayGeolocation(GeoLocation geo) {
+        LiferayGeolocation lf = new LiferayGeolocation();
+        lf.setLatitude(geo.getLatitude());
+        lf.setLongtituede(geo.getLongitude()); // Typo từ Liferay API
+        return lf;
+    }
+
+    /**
+     * Build OOAPI Create Response (201)
+     */
+    private OOAPIPersonCreateResponse buildCreateResponse(LiferayPerson createdPerson, boolean addressCreated) {
+        List<LocalizedString> messages = new ArrayList<>();
+        
+        String baseMessage = "Person created successfully with ID: " + createdPerson.getPersonId();
+        String baseMessageVi = "Tạo người dùng thành công với mã: " + createdPerson.getPersonId();
+        
+        if (addressCreated) {
+            baseMessage += ". Address created successfully.";
+            baseMessageVi += ". Địa chỉ đã được tạo thành công.";
+        }
+        
+        messages.add(LocalizedString.builder()
+            .language("en-GB")
+            .value(baseMessage)
+            .build());
+        messages.add(LocalizedString.builder()
+            .language("vi-VN")
+            .value(baseMessageVi)
+            .build());
+        
+        return OOAPIPersonCreateResponse.builder()
+            .personId(createdPerson.getExternalReferenceCode()) // UUID
+            .message(messages)
+            .redirect(null) // Optional deeplink
+            .build();
+    }
+
+    // Helper methods
+    private String capitalizeFirst(String str) {
+        if (str == null || str.isEmpty()) return str;
+        return str.substring(0, 1).toUpperCase() + str.substring(1);
+    }
+
+    private String getGenderName(String key) {
+        switch (key) {
+            case "M": return "Male";
+            case "F": return "Female";
+            case "X": return "Non-binary";
+            case "U": return "Unknown";
+            default: return "Unknown";
+        }
+    }
+    
+    /**
+     * Map address type key to Vietnamese name
+     */
+    private String getAddressTypeName(String key) {
+        return switch (key) {
+            case "teaching" -> "Cơ sở";
+            case "visit" -> "Trụ sở chính";
+            case "permanent" -> "Thường trú";
+            case "temporary" -> "Tạm trú";
+            case "boarding" -> "Nội trú";
+            case "contact" -> "Địa chỉ liên lạc";
+            default -> capitalizeFirst(key);
+        };
+    }
+    
+    /**
+     * GET /persons/{personId}/associations
+     * Lấy danh sách associations của person
+     */
+    public Mono<OOAPIAssociationResponse> getPersonAssociations(String personId, Integer pageSize, Integer pageNumber,
+                                                                 String consumer, String associationType, String role, 
+                                                                 String state, String resultState, String sort) {
+        log.info("🔍 Getting associations for person: {} with filters - associationType: {}, role: {}, state: {}, resultState: {}", 
+                 personId, associationType, role, state, resultState);
+        
+        return associationService.getAssociationsForPerson(personId)
+            .flatMap(liferayResp -> {
+                if (liferayResp.getItems() == null || liferayResp.getItems().isEmpty()) {
+                    log.info("No associations found for person: {}", personId);
+                    return Mono.just(buildEmptyAssociationResponse(pageSize, pageNumber));
+                }
+                
+                // Transform từng association với nested data
+                return Flux.fromIterable(liferayResp.getItems())
+                    .flatMap(this::transformAssociation)
+                    .filter(assoc -> filterAssociation(assoc, associationType, role, state, resultState))
+                    .collectList()
+                    .map(items -> {
+                        // Apply sorting
+                        if (sort != null && !sort.isEmpty()) {
+                            items = sortAssociations(items, sort);
+                        }
+                        return buildAssociationResponse(liferayResp, items, pageSize, pageNumber);
+                    });
+            })
+            .doOnSuccess(resp -> log.info("✅ Returned {} associations after filtering", resp.getItems().size()))
+            .onErrorResume(e -> {
+                log.error("❌ Error getting associations: {}", e.getMessage());
+                return Mono.just(buildEmptyAssociationResponse(pageSize, pageNumber));
+            });
+    }
+    
+    /**
+     * Filter association by query parameters
+     */
+    private boolean filterAssociation(OOAPIAssociation assoc, String associationType, String role, 
+                                      String state, String resultState) {
+        // Filter by associationType
+        if (associationType != null && !associationType.isEmpty()) {
+            if (assoc.getAssociationType() == null || !assoc.getAssociationType().equals(associationType)) {
+                return false;
+            }
+        }
+        
+        // Filter by role
+        if (role != null && !role.isEmpty()) {
+            if (assoc.getRole() == null || !assoc.getRole().equals(role)) {
+                return false;
+            }
+        }
+        
+        // Filter by state
+        if (state != null && !state.isEmpty()) {
+            if (assoc.getState() == null || !assoc.getState().equals(state)) {
+                return false;
+            }
+        }
+        
+        // Filter by resultState
+        if (resultState != null && !resultState.isEmpty()) {
+            if (assoc.getResult() == null || assoc.getResult().getState() == null || 
+                !assoc.getResult().getState().equals(resultState)) {
+                return false;
+            }
+        }
+        
+        return true;
+    }
+    
+    /**
+     * Sort associations by field
+     */
+    private java.util.List<OOAPIAssociation> sortAssociations(java.util.List<OOAPIAssociation> items, String sort) {
+        boolean descending = sort.startsWith("-");
+        String field = descending ? sort.substring(1) : sort;
+        
+        java.util.Comparator<OOAPIAssociation> comparator;
+        
+        switch (field) {
+            case "associationId":
+                comparator = java.util.Comparator.comparing(a -> a.getAssociationId() != null ? a.getAssociationId() : "");
+                break;
+            case "associationType":
+                comparator = java.util.Comparator.comparing(a -> a.getAssociationType() != null ? a.getAssociationType() : "");
+                break;
+            case "role":
+                comparator = java.util.Comparator.comparing(a -> a.getRole() != null ? a.getRole() : "");
+                break;
+            case "state":
+                comparator = java.util.Comparator.comparing(a -> a.getState() != null ? a.getState() : "");
+                break;
+            default:
+                // Default sort by associationId
+                comparator = java.util.Comparator.comparing(a -> a.getAssociationId() != null ? a.getAssociationId() : "");
+        }
+        
+        if (descending) {
+            comparator = comparator.reversed();
+        }
+        
+        items.sort(comparator);
+        return items;
+    }
+    
+    private Mono<OOAPIAssociation> transformAssociation(LiferayAssociation lfAssoc) {
+        log.debug("Transforming association: {}", lfAssoc.getId());
+        
+        // Lấy offering data nếu có
+        if (lfAssoc.getR_associationes_c_offeringId() != null) {
+            return associationService.getOffering(lfAssoc.getR_associationes_c_offeringId())
+                .flatMap(offering -> 
+                    transformOfferingWithDetails(offering)
+                        .flatMap(expandedOffering -> {
+                            // Lấy academic session và result
+                            Mono<OOAPIAcademicSessionSimple> academicSessionMono = 
+                                getAcademicSessionIfNeeded(offering);
+                            Mono<OOAPIResult> resultMono = 
+                                getResultIfNeeded(lfAssoc);
+                            
+                            // Combine với nullable values
+                            return academicSessionMono
+                                .flatMap(academicSession -> 
+                                    resultMono
+                                        .map(result -> buildOOAPIAssociation(lfAssoc, expandedOffering, result, academicSession))
+                                        .switchIfEmpty(Mono.just(buildOOAPIAssociation(lfAssoc, expandedOffering, null, academicSession)))
+                                )
+                                .switchIfEmpty(
+                                    resultMono
+                                        .map(result -> buildOOAPIAssociation(lfAssoc, expandedOffering, result, null))
+                                        .switchIfEmpty(Mono.just(buildOOAPIAssociation(lfAssoc, expandedOffering, null, null)))
+                                );
+                        })
+                )
+                .switchIfEmpty(
+                    getResultIfNeeded(lfAssoc)
+                        .map(result -> buildOOAPIAssociation(lfAssoc, null, result, null))
+                        .switchIfEmpty(Mono.just(buildOOAPIAssociation(lfAssoc, null, null, null)))
+                );
+        }
+        
+        return getResultIfNeeded(lfAssoc)
+            .map(result -> buildOOAPIAssociation(lfAssoc, null, result, null))
+            .switchIfEmpty(Mono.just(buildOOAPIAssociation(lfAssoc, null, null, null)));
+    }
+    
+    private Mono<OOAPIAcademicSessionSimple> getAcademicSessionIfNeeded(LiferayOffering offering) {
+        if (offering.getR_academicSessionOffering_c_academicSessionId() != null && 
+            offering.getR_academicSessionOffering_c_academicSessionId() > 0) {
+            return associationService.getAcademicSession(offering.getR_academicSessionOffering_c_academicSessionId())
+                .map(this::transformAcademicSession)
+                .onErrorResume(e -> {
+                    log.warn("Error fetching academic session: {}", e.getMessage());
+                    return Mono.empty();
+                });
+        }
+        return Mono.empty();
+    }
+    
+    private Mono<OOAPIResult> getResultIfNeeded(LiferayAssociation lfAssoc) {
+        if (lfAssoc.getR_resultAssociation_c_resultId() != null && 
+            lfAssoc.getR_resultAssociation_c_resultId() > 0) {
+            return associationService.getResult(lfAssoc.getR_resultAssociation_c_resultId())
+                .map(this::transformResult)
+                .onErrorResume(e -> {
+                    log.warn("Error fetching result: {}", e.getMessage());
+                    return Mono.empty();
+                });
+        }
+        return Mono.empty();
+    }
+    
+    private OOAPIAssociation buildOOAPIAssociation(LiferayAssociation lfAssoc, 
+                                                    OOAPIOfferingExpanded offering,
+                                                    OOAPIResult result,
+                                                    OOAPIAcademicSessionSimple academicSession) {
+        return OOAPIAssociation.builder()
+            .associationId(lfAssoc.getExternalReferenceCode())
+            .associationType(getMapValue(lfAssoc.getAssociationType(), "key"))
+            .role(getMapValue(lfAssoc.getRole(), "key"))
+            .state(getMapValue(lfAssoc.getState(), "key"))
+            .remoteState(getMapValue(lfAssoc.getRemoteState(), "key"))
+            .result(result)
+            .offering(offering)
+            .academicSession(academicSession)
+            .build();
+    }
+    
+    private OOAPIResult transformResult(LiferayResult lfResult) {
+        // Parse studyLoad
+        OOAPIResult.StudyLoad studyLoad = null;
+        if (lfResult.getStudyLoad() != null) {
+            String studyLoadUnit = getMapValue(lfResult.getStudyLoad(), "key");
+            Integer value = null;
+            try {
+                value = Integer.parseInt(studyLoadUnit);
+            } catch (Exception e) {
+                // Ignore parse error
+            }
+            studyLoad = OOAPIResult.StudyLoad.builder()
+                .studyLoadUnit("ects")
+                .value(value)
+                .build();
+        }
+        
+        return OOAPIResult.builder()
+            .state(lfResult.getState())
+            .pass(lfResult.getPass())
+            .comment(lfResult.getComment())
+            .score(lfResult.getScore())
+            .resultDate(convertDateFormat(lfResult.getResultDate()))
+            .studyLoad(studyLoad)
+            .build();
+    }
+    
+    private Mono<OOAPIOfferingExpanded> transformOfferingWithDetails(LiferayOffering lfOff) {
+        log.debug("Transforming offering with details: {}", lfOff.getId());
+        
+        // Lấy addresses
+        return getOrganizationAddresses(lfOff)
+            .flatMap(addresses -> {
+                // Lấy academic session nếu có
+                if (lfOff.getR_academicSessionOffering_c_academicSessionId() != null && 
+                    lfOff.getR_academicSessionOffering_c_academicSessionId() > 0) {
+                    return associationService.getAcademicSession(lfOff.getR_academicSessionOffering_c_academicSessionId())
+                        .map(this::transformAcademicSession)
+                        .flatMap(academicSession -> 
+                            getPriceInformationIfNeeded(lfOff)
+                                .map(priceInfo -> buildOOAPIOfferingExpanded(lfOff, addresses, academicSession, priceInfo))
+                        )
+                        .switchIfEmpty(getPriceInformationIfNeeded(lfOff)
+                            .map(priceInfo -> buildOOAPIOfferingExpanded(lfOff, addresses, null, priceInfo)));
+                }
+                
+                // Không có academic session
+                return getPriceInformationIfNeeded(lfOff)
+                    .map(priceInfo -> buildOOAPIOfferingExpanded(lfOff, addresses, null, priceInfo));
+            })
+            .onErrorResume(e -> {
+                log.error("Error transforming offering: {}", e.getMessage());
+                return Mono.just(buildOOAPIOfferingExpanded(lfOff, List.of(), null, List.of()));
+            });
+    }
+    
+    private Mono<List<PriceInformation>> getPriceInformationIfNeeded(LiferayOffering lfOff) {
+        if (lfOff.getId() != null && lfOff.getId() > 0) {
+            return associationService.getPriceInformation(lfOff.getId())
+                .map(this::transformPriceInformation)
+                .onErrorResume(e -> Mono.just(List.of()));
+        }
+        return Mono.just(List.of());
+    }
+    
+    private Mono<List<OOAPIAddress>> getOrganizationAddresses(LiferayOffering lfOff) {
+        if (lfOff.getR_offerings_c_organizationId() == null || lfOff.getR_offerings_c_organizationId() <= 0) {
+            return Mono.just(List.of());
+        }
+        
+        return associationService.getOrganizationAddresses(lfOff.getR_offerings_c_organizationId())
+            .flatMap(addrResp -> {
+                if (addrResp.getItems() == null || addrResp.getItems().isEmpty()) {
+                    return Mono.just(List.<OOAPIAddress>of());
+                }
+                return Flux.fromIterable(addrResp.getItems())
+                    .flatMap(addr -> {
+                        if (addr.getId() != null) {
+                            return liferayService.getGeolocationsForAddress(addr.getId())
+                                .map(geoResp -> {
+                                    if (geoResp.getItems() != null && !geoResp.getItems().isEmpty()) {
+                                        return buildOOAPIAddress(addr, geoResp.getItems().get(0));
+                                    }
+                                    return buildOOAPIAddress(addr, null);
+                                })
+                                .onErrorResume(e -> Mono.just(buildOOAPIAddress(addr, null)));
+                        }
+                        return Mono.just(buildOOAPIAddress(addr, null));
+                    })
+                    .collectList();
+            })
+            .onErrorResume(e -> {
+                log.warn("Error getting addresses: {}", e.getMessage());
+                return Mono.just(List.of());
+            });
+    }
+    
+    private OOAPIAcademicSessionSimple transformAcademicSession(LiferayAcademicSession lfSession) {
+        return OOAPIAcademicSessionSimple.builder()
+            .academicSessionId(lfSession.getExternalReferenceCode())
+            .academicSessionType(getMapValue(lfSession.getAcademicSessionType(), "key"))
+            .primaryCode(PrimaryCode.builder()
+                .codeType("identifier")
+                .code(lfSession.getAcademicSessionID())
+                .build())
+            .name(buildLocalizedString(lfSession.getName()))
+            .startDate(convertDateFormat(lfSession.getStartDate()))
+            .endDate(convertDateFormat(lfSession.getEndDate()))
+            .year(lfSession.getYear())
+            .build();
+    }
+    
+    private List<PriceInformation> transformPriceInformation(List<LiferayCost> costs) {
+        if (costs == null || costs.isEmpty()) return List.of();
+        
+        return costs.stream()
+            .map(cost -> PriceInformation.builder()
+                .costType(getMapValue(cost.getCostType(), "key"))
+                .amount(cost.getAmounts())
+                .vatAmount(cost.getVatAmount())
+                .amountWithoutVat(cost.getAmountWithoutVat())
+                .currency(cost.getCurrency())
+                .displayAmount(buildLocalizedString(cost.getDisplayAmount()))
+                .build())
+            .toList();
+    }
+    
+    private OOAPIOfferingExpanded buildOOAPIOfferingExpanded(LiferayOffering lfOff, 
+                                                             List<OOAPIAddress> addresses,
+                                                             OOAPIAcademicSessionSimple academicSession,
+                                                             List<PriceInformation> priceInfo) {
+        // Build otherCodes nếu có
+        List<Code> otherCodes = null;
+        if (lfOff.getOtherCodes() != null && !lfOff.getOtherCodes().isEmpty()) {
+            otherCodes = List.of(Code.builder()
+                .codeType("identifier")
+                .code(lfOff.getOtherCodes())
+                .build());
+        }
+        
+        return OOAPIOfferingExpanded.builder()
+            .offeringId(lfOff.getExternalReferenceCode())
+            .primaryCode(PrimaryCode.builder()
+                .codeType("identifier")
+                .code(lfOff.getPrimaryCode())
+                .build())
+            .offeringType(getMapValue(lfOff.getOfferingType(), "key"))
+            .academicSession(academicSession != null ? academicSession.getAcademicSessionId() : 
+                lfOff.getR_academicSessionOffering_c_academicSessionERC())
+            .name(buildLocalizedString(lfOff.getName()))
+            .abbreviation(lfOff.getAbbreviation())
+            .description(buildLocalizedString(lfOff.getDescription()))
+            .teachingLanguage(lfOff.getTeachingLanguage())
+            .modeOfDelivery(lfOff.getModeOfDelivery() != null ? 
+                List.of(getMapValue(lfOff.getModeOfDelivery(), "key")) : null)
+            .maxNumberStudents(lfOff.getMaxNumberStudents())
+            .minNumberStudents(lfOff.getMinNumberStudents())
+            .enrolledNumberStudents(lfOff.getEnrolledNumberStudents())
+            .pendingNumberStudents(lfOff.getPendingNumberStudents())
+            .resultExpected(lfOff.getResultExpected())
+            .resultValueType(buildResultValueType(lfOff.getResultValueType()))
+            .link(lfOff.getLink())
+            .otherCodes(otherCodes)
+            .startDate(convertDateFormat(lfOff.getStartDate()))
+            .endDate(convertDateFormat(lfOff.getEndDate()))
+            .enrollStartDate(convertDateFormat(lfOff.getEnrollStartDate()))
+            .enrollEndDate(convertDateFormat(lfOff.getEnrollEndDate()))
+            .flexibleEntryPeriodStart(convertDateFormat(lfOff.getFlexibleEntryPeriodStart()))
+            .flexibleEntryPeriodEnd(convertDateFormat(lfOff.getFlexibleEntryPeriodEnd()))
+            .addresses(addresses.isEmpty() ? null : addresses)
+            .priceInformation(priceInfo.isEmpty() ? null : priceInfo)
+            .organization(lfOff.getR_offerings_c_organizationERC())
+            .program(lfOff.getR_programOff_c_programOfferingERC())
+            .build();
+    }
+    
+    private List<LocalizedString> buildLocalizedString(String value) {
+        if (value == null || value.isEmpty()) return null;
+        return List.of(LocalizedString.builder()
+            .language("vi-VN")
+            .value(value)
+            .build());
+    }
+    
+    private String buildResultValueType(List<Map<String, String>> types) {
+        if (types == null || types.isEmpty()) return null;
+        return getMapValue(types.get(0), "key");
+    }
+    
+    private String convertDateFormat(String liferayDate) {
+        if (liferayDate == null) return null;
+        // Liferay: "2025-06-06T00:00:00.000Z" -> OOAPI: "2025-06-06"
+        if (liferayDate.contains("T")) {
+            return liferayDate.substring(0, 10);
+        }
+        return liferayDate;
+    }
+    
+    private String getMapValue(Map<String, String> map, String key) {
+        if (map == null) return null;
+        return map.get(key);
+    }
+    
+    private OOAPIAssociationResponse buildEmptyAssociationResponse(Integer pageSize, Integer pageNumber) {
+        return OOAPIAssociationResponse.builder()
+            .pageSize(pageSize != null ? pageSize : 10)
+            .pageNumber(pageNumber != null ? pageNumber : 1)
+            .hasPreviousPage(false)
+            .hasNextPage(false)
+            .totalPages(0)
+            .items(List.of())
+            .build();
+    }
+    
+    private OOAPIAssociationResponse buildAssociationResponse(LiferayAssociationResponse liferayResp, 
+                                                               List<OOAPIAssociation> items,
+                                                               Integer pageSize, Integer pageNumber) {
+        int size = pageSize != null ? pageSize : 10;
+        int page = pageNumber != null ? pageNumber : 1;
+        int total = liferayResp.getTotalCount() != null ? liferayResp.getTotalCount() : items.size();
+        int totalPages = (int) Math.ceil((double) total / size);
+        
+        return OOAPIAssociationResponse.builder()
+            .pageSize(size)
+            .pageNumber(page)
+            .hasPreviousPage(page > 1)
+            .hasNextPage(page < totalPages)
+            .totalPages(totalPages)
+            .items(items)
+            .build();
+    }
+    
+    // ==================== GROUPS TRANSFORMATION ====================
+    
+    /**
+     * Get groups for a person by personId with filters
+     */
+    public Mono<OOAPIGroupResponse> getPersonGroups(String personId, Integer pageSize, Integer pageNumber,
+                                                     String consumer, String q, String groupType, String sort) {
+        log.info("🔍 Getting groups for person: {} with filters - q: {}, groupType: {}", personId, q, groupType);
+        
+        // First, get person to find numeric ID
+        return getPersonByIdFromOOAPI(personId)
+            .flatMap(person -> {
+                // Extract numeric ID from person
+                // Assuming we need to look up person by ERC first to get numeric ID
+                return liferayService.getPersonById(personId)
+                    .flatMap(liferayPerson -> {
+                        if (liferayPerson.getId() == null) {
+                            log.warn("No numeric ID found for person: {}", personId);
+                            return Mono.just(buildEmptyGroupResponse(pageSize, pageNumber));
+                        }
+                        
+                        return liferayService.getGroupsForPerson(liferayPerson.getId())
+                            .flatMap(liferayResp -> {
+                                if (liferayResp.getItems() == null || liferayResp.getItems().isEmpty()) {
+                                    log.info("No groups found for person: {}", personId);
+                                    return Mono.just(buildEmptyGroupResponse(pageSize, pageNumber));
+                                }
+                                
+                                // Transform and filter groups
+                                return Flux.fromIterable(liferayResp.getItems())
+                                    .map(this::transformGroup)
+                                    .filter(group -> filterGroup(group, q, groupType))
+                                    .collectList()
+                                    .map(items -> {
+                                        // Apply sorting
+                                        if (sort != null && !sort.isEmpty()) {
+                                            items = sortGroups(items, sort);
+                                        }
+                                        return buildGroupResponse(liferayResp, items, pageSize, pageNumber);
+                                    });
+                            });
+                    });
+            })
+            .doOnSuccess(resp -> log.info("✅ Returned {} groups after filtering", resp.getItems().size()))
+            .onErrorResume(e -> {
+                log.error("❌ Error getting groups: {}", e.getMessage());
+                return Mono.just(buildEmptyGroupResponse(pageSize, pageNumber));
+            });
+    }
+    
+    /**
+     * Filter group by query parameters
+     */
+    private boolean filterGroup(OOAPIGroup group, String q, String groupType) {
+        // Filter by search query (q)
+        if (q != null && !q.isEmpty()) {
+            String searchLower = q.toLowerCase();
+            boolean matchName = group.getName() != null && 
+                group.getName().stream().anyMatch(ls -> 
+                    ls.getValue() != null && ls.getValue().toLowerCase().contains(searchLower));
+            boolean matchDescription = group.getDescription() != null && 
+                group.getDescription().stream().anyMatch(ls -> 
+                    ls.getValue() != null && ls.getValue().toLowerCase().contains(searchLower));
+            boolean matchPrimaryCode = group.getPrimaryCode() != null && 
+                group.getPrimaryCode().getCode() != null && 
+                group.getPrimaryCode().getCode().toLowerCase().contains(searchLower);
+            
+            if (!matchName && !matchDescription && !matchPrimaryCode) {
+                return false;
+            }
+        }
+        
+        // Filter by groupType
+        if (groupType != null && !groupType.isEmpty()) {
+            if (group.getGroupType() == null || !group.getGroupType().equals(groupType)) {
+                return false;
+            }
+        }
+        
+        return true;
+    }
+    
+    /**
+     * Sort groups by field
+     */
+    private java.util.List<OOAPIGroup> sortGroups(java.util.List<OOAPIGroup> items, String sort) {
+        boolean descending = sort.startsWith("-");
+        String field = descending ? sort.substring(1) : sort;
+        
+        java.util.Comparator<OOAPIGroup> comparator;
+        
+        switch (field) {
+            case "name":
+                comparator = java.util.Comparator.comparing(g -> 
+                    g.getName() != null && !g.getName().isEmpty() && g.getName().get(0).getValue() != null 
+                        ? g.getName().get(0).getValue() : "");
+                break;
+            case "groupId":
+                comparator = java.util.Comparator.comparing(g -> g.getGroupId() != null ? g.getGroupId() : "");
+                break;
+            case "startDate":
+                comparator = java.util.Comparator.comparing(g -> g.getStartDate() != null ? g.getStartDate() : "");
+                break;
+            default:
+                // Default sort by name
+                comparator = java.util.Comparator.comparing(g -> 
+                    g.getName() != null && !g.getName().isEmpty() && g.getName().get(0).getValue() != null 
+                        ? g.getName().get(0).getValue() : "");
+        }
+        
+        if (descending) {
+            comparator = comparator.reversed();
+        }
+        
+        items.sort(comparator);
+        return items;
+    }
+    
+    /**
+     * Transform LiferayGroup to OOAPIGroup
+     */
+    private OOAPIGroup transformGroup(LiferayGroup lfGroup) {
+        log.debug("Transforming group: {} - {}", lfGroup.getId(), lfGroup.getName());
+        
+        // Build primaryCode
+        PrimaryCode primaryCode = null;
+        if (lfGroup.getPrimaryCode() != null && !lfGroup.getPrimaryCode().isEmpty()) {
+            primaryCode = PrimaryCode.builder()
+                .codeType("identifier")
+                .code(lfGroup.getPrimaryCode())
+                .build();
+        }
+        
+        // Build name (LocalizedString list)
+        List<LocalizedString> name = null;
+        if (lfGroup.getName() != null && !lfGroup.getName().isEmpty()) {
+            name = List.of(LocalizedString.builder()
+                .language("vi-VN")
+                .value(lfGroup.getName())
+                .build());
+        }
+        
+        // Build description (LocalizedString list)
+        List<LocalizedString> description = null;
+        if (lfGroup.getDescription() != null && !lfGroup.getDescription().isEmpty()) {
+            description = List.of(LocalizedString.builder()
+                .language("vi-VN")
+                .value(lfGroup.getDescription())
+                .build());
+        }
+        
+        // Build otherCodes
+        List<Code> otherCodes = null;
+        if (lfGroup.getOtherCodes() != null && !lfGroup.getOtherCodes().isEmpty()) {
+            otherCodes = List.of(Code.builder()
+                .codeType("identifier")
+                .code(lfGroup.getOtherCodes())
+                .build());
+        }
+        
+        // Map groupType from picklist
+        String groupType = mapGroupType(lfGroup.getGroupType());
+        
+        return OOAPIGroup.builder()
+            .groupId(lfGroup.getExternalReferenceCode())
+            .primaryCode(primaryCode)
+            .groupType(groupType)
+            .name(name)
+            .description(description)
+            .startDate(convertDateFormat(lfGroup.getStartDate()))
+            .endDate(convertDateFormat(lfGroup.getEndDate()))
+            .personCount(lfGroup.getPersonCount())
+            .otherCodes(otherCodes)
+            .consumers(null) // No consumer data in Liferay
+            .organization(lfGroup.getR_organizationHasGroup_c_organizationERC())
+            .ext(null)
+            .build();
+    }
+    
+    /**
+     * Map Liferay groupType to OOAPI groupType
+     */
+    private String mapGroupType(Map<String, String> groupTypeMap) {
+        if (groupTypeMap == null) return null;
+        
+        String key = groupTypeMap.get("key");
+        if (key == null) return null;
+        
+        // Map từ Liferay key sang OOAPI groupType
+        return switch (key.toLowerCase()) {
+            case "class" -> "learning group";
+            case "project" -> "project group";
+            case "study" -> "learning group";
+            default -> key;
+        };
+    }
+    
+    private OOAPIGroupResponse buildEmptyGroupResponse(Integer pageSize, Integer pageNumber) {
+        return OOAPIGroupResponse.builder()
+            .pageSize(pageSize != null ? pageSize : 10)
+            .pageNumber(pageNumber != null ? pageNumber : 1)
+            .hasPreviousPage(false)
+            .hasNextPage(false)
+            .totalPages(0)
+            .items(List.of())
+            .build();
+    }
+    
+    private OOAPIGroupResponse buildGroupResponse(LiferayGroupResponse liferayResp, 
+                                                   List<OOAPIGroup> items,
+                                                   Integer pageSize, Integer pageNumber) {
+        int size = pageSize != null ? pageSize : 10;
+        int page = pageNumber != null ? pageNumber : 1;
+        int total = liferayResp.getTotalCount() != null ? liferayResp.getTotalCount() : items.size();
+        int totalPages = (int) Math.ceil((double) total / size);
+        
+        return OOAPIGroupResponse.builder()
+            .pageSize(size)
+            .pageNumber(page)
+            .hasPreviousPage(page > 1)
+            .hasNextPage(page < totalPages)
+            .totalPages(totalPages)
+            .items(items)
+            .build();
+    }
+}

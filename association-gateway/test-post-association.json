@@ -1,0 +1,19 @@
+{
+  "associationId": "c93b3d23-ef0d-a965-bbae-1a7bb8e7c933",
+  "associationType": "componentOfferingAssociation",
+  "role": "student",
+  "state": "queued",
+  "remoteState": "inProgress",
+  "ext": {},
+  "result": {
+    "state": "inProgress",
+    "pass": "passed",
+    "comment": "LK Thành phần",
+    "score": "4",
+    "resultDate": "2025-11-28",
+    "ext": {},
+    "weight": 8
+  },
+  "person": "c9190ef0-7ebf-b885-7e27-139d5ee2ccdb",
+  "offering": "f1bb41f3-920f-8e52-bb00-5ce234330a9e"
+}

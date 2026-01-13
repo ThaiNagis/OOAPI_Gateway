@@ -1,0 +1,19 @@
+{
+  "associationId": "program-lecturer-2025-002",
+  "associationType": "programOfferingAssociation",
+  "role": "lecturer",
+  "state": "completed",
+  "remoteState": "completed",
+  "ext": {},
+  "result": {
+    "state": "completed",
+    "pass": "passed",
+    "comment": "Program completed successfully",
+    "score": "9.5",
+    "resultDate": "2025-11-25",
+    "ext": {},
+    "studyLoad": "143"
+  },
+  "person": "650801df-f4dd-43da-4efa-c954050b8c07",
+  "offering": "fba7a601-ee61-6b0b-37a9-2783f72e5311"
+}

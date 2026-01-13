@@ -1,0 +1,31 @@
+server:
+  port: 9010 # Cổng riêng cho organizations-gateway 9100
+
+spring:
+  application:
+    name: organizations-gateway
+
+# Liferay Configuration
+liferay:
+  # base-url: http://localhost:8080 # Sử dụng localhost cho chuẩn, bạn có thể đổi lại IP 192.168.101.85 nếu cần
+  base-url: http://172.16.40.186:8080
+  auth:
+    username: test@liferay.com
+    # password: 123 # <-- THAY BẰNG MẬT KHẨU CỦA BẠN
+    password: admin
+
+# Logging
+logging:
+  level:
+    root: INFO
+    vn.edu.ctu.organizations_gateway: DEBUG # Bật DEBUG để xem log chi tiết
+
+# Actuator (Để quản trị và giám sát)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*" # Bật tất cả các endpoint quản trị
+  endpoint:
+    gateway:
+      enabled: true # Bật endpoint riêng cho Gateway

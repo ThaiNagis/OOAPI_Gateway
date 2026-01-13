@@ -1,0 +1,19 @@
+{
+  "associationId": "component-test-888",
+  "associationType": "componentOfferingAssociation",
+  "role": "teachingAssistant",
+  "state": "postponed",
+  "remoteState": "postponed",
+  "ext": {},
+  "result": {
+    "state": "postponed",
+    "pass": "unknown",
+    "comment": "Ket qua thanh phan",
+    "score": "7.5",
+    "resultDate": "2025-11-26",
+    "ext": {},
+    "weight": 15
+  },
+  "person": "c9190ef0-7ebf-b885-7e27-139d5ee2ccdb",
+  "offering": "f1bb41f3-920f-8e52-bb00-5ce234330a9e"
+}

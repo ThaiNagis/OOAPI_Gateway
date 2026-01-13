@@ -1,0 +1,222 @@
+### Main OOAPI Gateway - Test Requests
+### Base URL: http://localhost:8888
+
+##############################################
+# GATEWAY INFORMATION ENDPOINTS
+##############################################
+
+### Get Gateway Info
+GET http://localhost:8888/gateway/info
+Accept: application/json
+
+### Get All Routes
+GET http://localhost:8888/gateway/routes
+Accept: application/json
+
+### Get Gateway Health
+GET http://localhost:8888/gateway/health
+Accept: application/json
+
+### Get All Endpoints
+GET http://localhost:8888/gateway/endpoints
+Accept: application/json
+
+##############################################
+# ACTUATOR ENDPOINTS
+##############################################
+
+### Actuator - All Endpoints
+GET http://localhost:8888/actuator
+Accept: application/json
+
+### Actuator - Health
+GET http://localhost:8888/actuator/health
+Accept: application/json
+
+### Actuator - Gateway Routes
+GET http://localhost:8888/actuator/gateway/routes
+Accept: application/json
+
+### Actuator - Gateway Global Filters
+GET http://localhost:8888/actuator/gateway/globalfilters
+Accept: application/json
+
+### Actuator - Gateway Route Filters
+GET http://localhost:8888/actuator/gateway/routefilters
+Accept: application/json
+
+##############################################
+# OOAPI COMPONENTS ENDPOINTS
+##############################################
+
+### Get Component by ID (Numeric)
+GET http://localhost:8888/api/ooapi/components/38983
+Accept: application/json
+
+### Get Component by ERC (UUID)
+GET http://localhost:8888/api/ooapi/components/27cf0627-23b8-648a-d489-639d4dc9dc77
+Accept: application/json
+
+### Get Component Offerings (with pagination)
+GET http://localhost:8888/api/ooapi/components/38983/offerings?pageSize=20&pageNumber=1
+Accept: application/json
+
+### Get Component Offerings (with filters)
+GET http://localhost:8888/api/ooapi/components/38983/offerings?pageSize=10&teachingLanguage=eng&resultExpected=true
+Accept: application/json
+
+##############################################
+# OOAPI COURSES ENDPOINTS
+##############################################
+
+### Get All Courses
+GET http://localhost:8888/api/ooapi/courses
+Accept: application/json
+
+### Get Courses with Pagination
+GET http://localhost:8888/api/ooapi/courses?pageSize=20&pageNumber=1
+Accept: application/json
+
+### Get Courses with Search
+GET http://localhost:8888/api/ooapi/courses?q=mathematics&pageSize=10
+Accept: application/json
+
+### Get Courses with Filters
+GET http://localhost:8888/api/ooapi/courses?teachingLanguage=eng&level=bachelor&modeOfDelivery=online
+Accept: application/json
+
+### Get Course by ID (Numeric)
+GET http://localhost:8888/api/ooapi/courses/123
+Accept: application/json
+
+### Get Course by ERC (UUID)
+GET http://localhost:8888/api/ooapi/courses/abc-def-456-ghi-789
+Accept: application/json
+
+### Get Course Components
+GET http://localhost:8888/api/ooapi/courses/123/components
+Accept: application/json
+
+### Get Course Components with Filters
+GET http://localhost:8888/api/ooapi/courses/123/components?pageSize=10&teachingLanguage=eng&componentType=lecture
+Accept: application/json
+
+### Get Course Offerings
+GET http://localhost:8888/api/ooapi/courses/123/offerings
+Accept: application/json
+
+### Get Course Offerings with Filters
+GET http://localhost:8888/api/ooapi/courses/123/offerings?pageSize=10&modeOfDelivery=online&resultExpected=true
+Accept: application/json
+
+##############################################
+# OOAPI PROGRAMS ENDPOINTS
+##############################################
+
+### Get All Programs
+GET http://localhost:8888/api/ooapi/programs
+Accept: application/json
+
+### Get Programs with Pagination
+GET http://localhost:8888/api/ooapi/programs?pageSize=20&pageNumber=1
+Accept: application/json
+
+### Get Programs with Search
+GET http://localhost:8888/api/ooapi/programs?q=engineering&pageSize=10
+Accept: application/json
+
+### Get Programs with Filters
+GET http://localhost:8888/api/ooapi/programs?teachingLanguage=eng&programType=bachelor&levelOfQualification=6
+Accept: application/json
+
+### Get Programs with Multiple Filters
+GET http://localhost:8888/api/ooapi/programs?programType=bachelor&qualificationAwarded=BSc&sector=engineering
+Accept: application/json
+
+### Get Program by ID (UUID/ERC)
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456
+Accept: application/json
+
+### Get Program with Timeline Overrides (returnTimelineOverrides)
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456?returnTimelineOverrides=true
+Accept: application/json
+
+### Get Program with Timeline Overrides (expand parameter)
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456?expand=timelineOverrides
+Accept: application/json
+
+### Get Nested Programs
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456/programs
+Accept: application/json
+
+### Get Nested Programs with Filters
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456/programs?pageSize=10&programType=minor
+Accept: application/json
+
+### Get Program Courses
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456/courses
+Accept: application/json
+
+### Get Program Courses with Filters
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456/courses?pageSize=10&level=bachelor&modeOfDelivery=online
+Accept: application/json
+
+### Get Program Offerings
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456/offerings
+Accept: application/json
+
+### Get Program Offerings with Filters
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456/offerings?pageSize=10&modeOfStudy=full-time&resultExpected=true
+Accept: application/json
+
+### Get Program Offerings with Date Filters
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456/offerings?since=2024-01-01&until=2024-12-31
+Accept: application/json
+
+##############################################
+# ADVANCED QUERIES
+##############################################
+
+### Courses - Multiple Query Parameters
+GET http://localhost:8888/api/ooapi/courses?primaryCode=CS101&pageSize=10&pageNumber=1&q=introduction&teachingLanguage=eng&level=bachelor&modeOfDelivery=online&sort=name
+Accept: application/json
+
+### Programs - Complex Filter
+GET http://localhost:8888/api/ooapi/programs?pageSize=20&consumer=student-portal&q=computer&teachingLanguage=eng&programType=bachelor&qualificationAwarded=BSc&levelOfQualification=6&sector=ict&fieldsOfStudy=computer-science&sort=name,-programId
+Accept: application/json
+
+### Components - All Filters
+GET http://localhost:8888/api/ooapi/components/38983/offerings?pageSize=20&pageNumber=1&consumer=student&q=test&teachingLanguage=eng&resultExpected=true&since=2024-01-01&until=2024-12-31&sort=startDateTime
+Accept: application/json
+
+##############################################
+# ERROR HANDLING TESTS
+##############################################
+
+### Test Not Found - Invalid Component ID
+GET http://localhost:8888/api/ooapi/components/99999999
+Accept: application/json
+
+### Test Not Found - Invalid Course ID
+GET http://localhost:8888/api/ooapi/courses/invalid-id-12345
+Accept: application/json
+
+### Test Not Found - Invalid Program ID
+GET http://localhost:8888/api/ooapi/programs/non-existent-program
+Accept: application/json
+
+### Test Invalid Path
+GET http://localhost:8888/api/ooapi/invalid-resource
+Accept: application/json
+
+##############################################
+# PERFORMANCE TESTS
+##############################################
+
+### Large Page Size
+GET http://localhost:8888/api/ooapi/courses?pageSize=100&pageNumber=1
+Accept: application/json
+
+### Multiple Filters (Heavy Query)
+GET http://localhost:8888/api/ooapi/programs?pageSize=50&q=engineering&teachingLanguage=eng&programType=bachelor&qualificationAwarded=BSc&levelOfQualification=6
+Accept: application/json

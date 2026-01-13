@@ -1,0 +1,19 @@
+{
+  "associationId": "component-lecturer-2025-002",
+  "associationType": "componentOfferingAssociation",
+  "role": "lecturer",
+  "state": "completed",
+  "remoteState": "completed",
+  "ext": {},
+  "result": {
+    "state": "completed",
+    "pass": "passed",
+    "comment": "Lecturer completed component",
+    "score": "9.5",
+    "resultDate": "2025-11-25",
+    "ext": {},
+    "weight": 20
+  },
+  "person": "650801df-f4dd-43da-4efa-c954050b8c07",
+  "offering": "f1bb41f3-920f-8e52-bb00-5ce234330a9e"
+}

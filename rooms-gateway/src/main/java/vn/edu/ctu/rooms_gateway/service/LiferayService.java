@@ -13,6 +13,8 @@ import vn.edu.ctu.rooms_gateway.dto.liferay.LiferayRoomResponse;
 
 import java.nio.charset.StandardCharsets;
 
+import java.nio.charset.StandardCharsets;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -26,14 +28,63 @@ public class LiferayService {
     /**
      * Gọi Liferay Headless API để lấy danh sách rooms
      * GET http://localhost:8080/o/c/rooms/
+     * 
+     * @param primaryCode Filter by primaryCode (roomID)
+     * @param pageSize Number of items per page
+     * @param pageNumber Page number to retrieve
+     * @param q Search term for filtering
+     * @param sort Sort order
      */
-    public Mono<LiferayRoomResponse> getRooms() {
-        String url = liferayBaseUrl + "/o/c/rooms/";
+    public Mono<LiferayRoomResponse> getRooms(String primaryCode, Integer pageSize, Integer pageNumber, 
+                                               String q, String sort) {
         
-        log.info("📡 Calling Liferay API: {}", url);
+        log.info("📡 Calling Liferay API with params: primaryCode={}, pageSize={}, pageNumber={}, q={}, sort={}",
+                primaryCode, pageSize, pageNumber, q, sort);
+        
+        // Build URL với query parameters
+        StringBuilder urlBuilder = new StringBuilder(liferayBaseUrl + "/o/c/rooms/");
+        boolean hasParams = false;
+        
+        StringBuilder filterBuilder = new StringBuilder();
+        
+        // Thêm filter cho primaryCode
+        if (StringUtils.hasText(primaryCode)) {
+            filterBuilder.append("roomID eq '").append(primaryCode).append("'");
+        }
+        
+        // Thêm filter cho search
+        if (StringUtils.hasText(q)) {
+            if (filterBuilder.length() > 0) {
+                filterBuilder.append(" and ");
+            }
+            filterBuilder.append("(contains(name,'").append(q)
+                        .append("') or contains(abbreviation,'").append(q).append("'))");
+        }
+        
+        // Apply filter nếu có
+        if (filterBuilder.length() > 0) {
+            urlBuilder.append("?filter=").append(UriUtils.encodeQueryParam(filterBuilder.toString(), StandardCharsets.UTF_8));
+            hasParams = true;
+        }
+        
+        // Thêm các query parameters khác
+        if (pageSize != null && pageSize > 0) {
+            urlBuilder.append(hasParams ? "&" : "?").append("pageSize=").append(pageSize);
+            hasParams = true;
+        }
+        if (pageNumber != null && pageNumber > 0) {
+            urlBuilder.append(hasParams ? "&" : "?").append("page=").append(pageNumber);
+            hasParams = true;
+        }
+        if (StringUtils.hasText(sort)) {
+            urlBuilder.append(hasParams ? "&" : "?").append("sort=").append(UriUtils.encodeQueryParam(sort, StandardCharsets.UTF_8));
+        }
+        
+        String finalUrl = urlBuilder.toString();
+        log.info("📡 Final URL: {}", finalUrl);
         
         return webClient.get()
-                .uri(url)
+                .uri(finalUrl)
                 .retrieve()
                 .bodyToMono(LiferayRoomResponse.class)
                 .doOnSuccess(response -> 

@@ -1,0 +1,31 @@
+server:
+  port: 9099 # Cổng riêng cho offering-gateway
+
+spring:
+  application:
+    name: offering-gateway
+
+# Liferay Configuration
+liferay:
+  # base-url: http://localhost:8080 # IP Liferay server của bạn
+  base-url: http://172.16.40.186:8080
+  auth:
+    username: test@liferay.com
+    # password: 123 # <-- THAY BẰNG MẬT KHẨU CỦA BẠN
+    password: admin 
+
+# Logging
+logging:
+  level:
+    root: INFO
+    vn.edu.ctu.offering_gateway: DEBUG # Bật DEBUG để xem log chi tiết
+
+# Actuator (Để quản trị và giám sát)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*" # Bật tất cả các endpoint quản trị
+  endpoint:
+    gateway:
+      enabled: true # Bật endpoint riêng cho Gateway

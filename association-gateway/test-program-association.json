@@ -1,0 +1,19 @@
+{
+  "associationId": "program-assoc-NEW-002",
+  "associationType": "programOfferingAssociation",
+  "role": "student",
+  "state": "queued",
+  "remoteState": "inProgress",
+  "ext": {},
+  "result": {
+    "state": "inProgress",
+    "pass": "passed",
+    "comment": "Ket qua chuong trinh dao tao",
+    "score": "8.5",
+    "resultDate": "2025-11-26",
+    "ext": {},
+    "studyLoad": "156"
+  },
+  "person": "650801df-f4dd-43da-4efa-c954050b8c07",
+  "offering": "fba7a601-ee61-6b0b-37a9-2783f72e5311"
+}

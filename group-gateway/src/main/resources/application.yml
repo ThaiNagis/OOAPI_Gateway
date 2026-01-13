@@ -1,0 +1,30 @@
+server:
+  port: 9097 # Cổng riêng cho group-gateway 9098
+
+spring:
+  application:
+    name: group-gateway
+
+# Liferay Configuration
+liferay:
+  base-url: http://localhost:8080
+   # IP Liferay server của bạn
+  auth:
+    username: test@liferay.com
+    password: 123 # <-- THAY BẰNG MẬT KHẨU CỦA BẠN
+
+# Logging
+logging:
+  level:
+    root: INFO
+    vn.edu.ctu.group_gateway: DEBUG # Bật DEBUG để xem log chi tiết
+
+# Actuator (Để quản trị và giám sát)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*" # Bật tất cả các endpoint quản trị
+  endpoint:
+    gateway:
+      enabled: true # Bật endpoint riêng cho Gateway

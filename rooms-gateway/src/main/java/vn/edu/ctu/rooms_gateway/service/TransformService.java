@@ -3,6 +3,7 @@ package vn.edu.ctu.rooms_gateway.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.edu.ctu.rooms_gateway.dto.liferay.LiferayGeolocation;
@@ -21,12 +22,33 @@ public class TransformService {
 
     private final LiferayService liferayService;
 
-    public Mono<OOAPIRoomResponse> transformToOOAPI() {
-        return liferayService.getRooms()
+    public Mono<OOAPIRoomResponse> transformToOOAPI(String primaryCode, Integer pageSize, Integer pageNumber,
+                                                     String consumer, String q, String roomType, String sort) {
+        return liferayService.getRooms(primaryCode, pageSize, pageNumber, q, sort)
                 .flatMap(liferayResp -> {
                     // Transform từng room với geolocation (async)
                     Flux<OOAPIRoom> roomFlux = Flux.fromIterable(liferayResp.getItems())
                             .flatMap(this::transformRoomWithGeolocation);
+                    
+                    // Filter by roomType nếu có (xử lý ở tầng Gateway)
+                    if (StringUtils.hasText(roomType)) {
+                        final String normalizedRoomType = roomType.toLowerCase().replace(" ", "");
+                        roomFlux = roomFlux.filter(room -> {
+                            if (room.getRoomType() == null) return false;
+                            String roomTypeNormalized = room.getRoomType().toLowerCase().replace(" ", "");
+                            return roomTypeNormalized.contains(normalizedRoomType) || 
+                                   normalizedRoomType.contains(roomTypeNormalized);
+                        });
+                    }
+                    
+                    // Filter by consumer nếu có (xử lý ở tầng OOAPI)
+                    if (StringUtils.hasText(consumer)) {
+                        roomFlux = roomFlux.filter(room -> 
+                            room.getConsumers() != null && 
+                            room.getConsumers().stream()
+                                .anyMatch(c -> consumer.equals(c.getConsumerKey()))
+                        );
+                    }
                     
                     return roomFlux.collectList()
                             .map(ooapiItems -> buildResponse(liferayResp, ooapiItems));

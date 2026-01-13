@@ -1,0 +1,295 @@
+### ===========================
+### Main Gateway - Complete Tests for All 12 Services
+### Organizations, Persons, Rooms
+### ===========================
+
+### ===========================
+### 1. ORGANIZATIONS ENDPOINTS
+### ===========================
+
+### 1.1 Get all organizations
+GET http://localhost:8888/api/ooapi/organizations
+Accept: application/json
+
+### 1.2 Get all organizations with pagination
+GET http://localhost:8888/api/ooapi/organizations?pageSize=20&pageNumber=1
+Accept: application/json
+
+### 1.3 Get all organizations with search query
+GET http://localhost:8888/api/ooapi/organizations?q=university&pageSize=10
+Accept: application/json
+
+### 1.4 Get all organizations filtered by type
+GET http://localhost:8888/api/ooapi/organizations?organizationType=university&pageSize=10
+Accept: application/json
+
+### 1.5 Get organization by ID
+GET http://localhost:8888/api/ooapi/organizations/12345
+Accept: application/json
+
+### 1.6 Get organization by ERC
+GET http://localhost:8888/api/ooapi/organizations/org-erc-123
+Accept: application/json
+
+### 1.7 Get programs by organization
+GET http://localhost:8888/api/ooapi/organizations/12345/programs
+Accept: application/json
+
+### 1.8 Get programs by organization with filters
+GET http://localhost:8888/api/ooapi/organizations/12345/programs?pageSize=20&programType=bachelor
+Accept: application/json
+
+### 1.9 Get courses by organization
+GET http://localhost:8888/api/ooapi/organizations/12345/courses
+Accept: application/json
+
+### 1.10 Get courses by organization with filters
+GET http://localhost:8888/api/ooapi/organizations/12345/courses?pageSize=20&teachingLanguage=eng
+Accept: application/json
+
+### 1.11 Get components by organization
+GET http://localhost:8888/api/ooapi/organizations/12345/components
+Accept: application/json
+
+### 1.12 Get components by organization with filters
+GET http://localhost:8888/api/ooapi/organizations/12345/components?pageSize=10&componentType=lecture
+Accept: application/json
+
+### 1.13 Get offerings by organization
+GET http://localhost:8888/api/ooapi/organizations/12345/offerings
+Accept: application/json
+
+### 1.14 Get offerings by organization with filters
+GET http://localhost:8888/api/ooapi/organizations/12345/offerings?pageSize=20&offeringType=program
+Accept: application/json
+
+### 1.15 Get groups by organization
+GET http://localhost:8888/api/ooapi/organizations/12345/groups
+Accept: application/json
+
+### 1.16 Get groups by organization with filters
+GET http://localhost:8888/api/ooapi/organizations/12345/groups?pageSize=10&groupType=class
+Accept: application/json
+
+### 1.17 Get education specifications by organization
+GET http://localhost:8888/api/ooapi/organizations/12345/education-specifications
+Accept: application/json
+
+### 1.18 Get education specifications with filters
+GET http://localhost:8888/api/ooapi/organizations/12345/education-specifications?pageSize=10&q=bachelor
+Accept: application/json
+
+### ===========================
+### 2. PERSONS ENDPOINTS
+### ===========================
+
+### 2.1 Get all persons
+GET http://localhost:8888/api/ooapi/persons
+Accept: application/json
+
+### 2.2 Get all persons with pagination
+GET http://localhost:8888/api/ooapi/persons?pageSize=20&pageNumber=1
+Accept: application/json
+
+### 2.3 Get all persons with search query
+GET http://localhost:8888/api/ooapi/persons?q=john&pageSize=10
+Accept: application/json
+
+### 2.4 Get all persons filtered by affiliation
+GET http://localhost:8888/api/ooapi/persons?affiliations=student&pageSize=20
+Accept: application/json
+
+### 2.5 Get all persons with sorting
+GET http://localhost:8888/api/ooapi/persons?sort=surname&pageSize=10
+Accept: application/json
+
+### 2.6 Get person by ID (numeric)
+GET http://localhost:8888/api/ooapi/persons/44265
+Accept: application/json
+
+### 2.7 Get person by ID (string)
+GET http://localhost:8888/api/ooapi/persons/B2014603
+Accept: application/json
+
+### 2.8 Get person by ERC
+GET http://localhost:8888/api/ooapi/persons/650801df-f4dd-43da-4efa-c954050b8c07
+Accept: application/json
+
+### 2.9 Get person associations
+GET http://localhost:8888/api/ooapi/persons/650801df-f4dd-43da-4efa-c954050b8c07/associations
+Accept: application/json
+
+### 2.10 Get person associations with pagination
+GET http://localhost:8888/api/ooapi/persons/650801df-f4dd-43da-4efa-c954050b8c07/associations?pageSize=20&pageNumber=1
+Accept: application/json
+
+### 2.11 Get person associations filtered by type
+GET http://localhost:8888/api/ooapi/persons/650801df-f4dd-43da-4efa-c954050b8c07/associations?associationType=programOffering
+Accept: application/json
+
+### 2.12 Get person associations filtered by role
+GET http://localhost:8888/api/ooapi/persons/650801df-f4dd-43da-4efa-c954050b8c07/associations?role=student&state=associated
+Accept: application/json
+
+### 2.13 Get person groups
+GET http://localhost:8888/api/ooapi/persons/650801df-f4dd-43da-4efa-c954050b8c07/groups
+Accept: application/json
+
+### 2.14 Get person groups with pagination
+GET http://localhost:8888/api/ooapi/persons/650801df-f4dd-43da-4efa-c954050b8c07/groups?pageSize=20&pageNumber=1
+Accept: application/json
+
+### 2.15 Get person groups filtered by type
+GET http://localhost:8888/api/ooapi/persons/650801df-f4dd-43da-4efa-c954050b8c07/groups?groupType=learning%20group
+Accept: application/json
+
+### 2.16 Create new person (POST)
+POST http://localhost:8888/api/ooapi/persons
+Content-Type: application/json
+Accept: application/json
+
+{
+  "primaryCode": {
+    "codeType": "identifier",
+    "code": "B2110999"
+  },
+  "givenName": "John",
+  "surname": "Doe",
+  "displayName": "John Doe",
+  "activeEnrollment": true,
+  "affiliations": ["student"],
+  "mail": "john.doe@example.com"
+}
+
+### ===========================
+### 3. ROOMS ENDPOINTS
+### ===========================
+
+### 3.1 Get all rooms
+GET http://localhost:8888/api/ooapi/rooms
+Accept: application/json
+
+### 3.2 Get all rooms with pagination
+GET http://localhost:8888/api/ooapi/rooms?pageSize=20&pageNumber=1
+Accept: application/json
+
+### 3.3 Get all rooms with search query
+GET http://localhost:8888/api/ooapi/rooms?q=lab&pageSize=10
+Accept: application/json
+
+### 3.4 Get all rooms filtered by type
+GET http://localhost:8888/api/ooapi/rooms?roomType=classroom&pageSize=10
+Accept: application/json
+
+### 3.5 Get all rooms with sorting
+GET http://localhost:8888/api/ooapi/rooms?sort=name&pageSize=10
+Accept: application/json
+
+### 3.6 Get room by numeric ID
+GET http://localhost:8888/api/ooapi/rooms/41779
+Accept: application/json
+
+### 3.7 Get room by ERC (UUID)
+GET http://localhost:8888/api/ooapi/rooms/622a44a4-94b5-ab2c-32b2-a39fdc789e4d
+Accept: application/json
+
+### ===========================
+### 4. COMBINED TESTS
+### ===========================
+
+### 4.1 Get organizations with multiple filters
+GET http://localhost:8888/api/ooapi/organizations?q=tech&organizationType=university&pageSize=20&sort=name
+Accept: application/json
+
+### 4.2 Get organization programs with complex filters
+GET http://localhost:8888/api/ooapi/organizations/12345/programs?q=computer&programType=bachelor&teachingLanguage=eng&pageSize=20
+Accept: application/json
+
+### 4.3 Get persons with multiple filters
+GET http://localhost:8888/api/ooapi/persons?q=nguyen&affiliations=student&pageSize=20&sort=surname
+Accept: application/json
+
+### 4.4 Get person associations with complex filters
+GET http://localhost:8888/api/ooapi/persons/650801df-f4dd-43da-4efa-c954050b8c07/associations?associationType=programOffering&role=student&state=associated&pageSize=20
+Accept: application/json
+
+### 4.5 Get rooms with multiple filters
+GET http://localhost:8888/api/ooapi/rooms?q=computer&roomType=lab&pageSize=20&sort=name
+Accept: application/json
+
+### ===========================
+### 5. GATEWAY VERIFICATION
+### ===========================
+
+### 5.1 Verify gateway info includes all 12 services
+GET http://localhost:8888/gateway/info
+Accept: application/json
+
+### 5.2 Verify gateway health includes all 12 services
+GET http://localhost:8888/gateway/health
+Accept: application/json
+
+### 5.3 Verify gateway endpoints include all 12 services
+GET http://localhost:8888/gateway/endpoints
+Accept: application/json
+
+### 5.4 Verify all 47 routes are loaded
+GET http://localhost:8888/gateway/routes
+Accept: application/json
+
+### 5.5 Verify actuator health
+GET http://localhost:8888/actuator/health
+Accept: application/json
+
+### ===========================
+### 6. ERROR HANDLING TESTS
+### ===========================
+
+### 6.1 Get non-existent organization
+GET http://localhost:8888/api/ooapi/organizations/999999999
+Accept: application/json
+
+### 6.2 Get non-existent person
+GET http://localhost:8888/api/ooapi/persons/999999999
+Accept: application/json
+
+### 6.3 Get non-existent room
+GET http://localhost:8888/api/ooapi/rooms/999999999
+Accept: application/json
+
+### 6.4 Create person with missing required fields
+POST http://localhost:8888/api/ooapi/persons
+Content-Type: application/json
+Accept: application/json
+
+{
+  "givenName": "John"
+}
+
+### 6.5 Invalid page size
+GET http://localhost:8888/api/ooapi/organizations?pageSize=1000
+Accept: application/json
+
+### ===========================
+### 7. PERFORMANCE TESTS
+### ===========================
+
+### 7.1 Large page size - Organizations
+GET http://localhost:8888/api/ooapi/organizations?pageSize=250&pageNumber=1
+Accept: application/json
+
+### 7.2 Large page size - Persons
+GET http://localhost:8888/api/ooapi/persons?pageSize=250&pageNumber=1
+Accept: application/json
+
+### 7.3 Large page size - Rooms
+GET http://localhost:8888/api/ooapi/rooms?pageSize=250&pageNumber=1
+Accept: application/json
+
+### 7.4 Large page size - Organization Programs
+GET http://localhost:8888/api/ooapi/organizations/12345/programs?pageSize=250&pageNumber=1
+Accept: application/json
+
+### 7.5 Large page size - Person Associations
+GET http://localhost:8888/api/ooapi/persons/650801df-f4dd-43da-4efa-c954050b8c07/associations?pageSize=250&pageNumber=1
+Accept: application/json

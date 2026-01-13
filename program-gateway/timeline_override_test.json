@@ -1,0 +1,258 @@
+﻿{
+    "programId":  "cfad61a2-8f5b-629a-e908-72bdfa7c9242",
+    "primaryCode":  {
+                        "codeType":  "identifier",
+                        "code":  "qwe123"
+                    },
+    "programType":  "program",
+    "name":  [
+                 {
+                     "language":  "vi-VN",
+                     "value":  "ChÆ°Æ¡ng trÃ¬nh MMT \u0026 TTDL K47"
+                 }
+             ],
+    "abbreviation":  "MMT \u0026 TTDL",
+    "description":  [
+                        {
+                            "language":  "vi-VN",
+                            "value":  "Máº¡ng mÃ¡y tÃ­nh vÃ  TT dá»¯ liá»u K47"
+                        }
+                    ],
+    "teachingLanguage":  "VN",
+    "studyLoad":  {
+                      "studyLoadUnit":  "TÃ­n chá»",
+                      "value":  "156"
+                  },
+    "qualificationAwarded":  "Ká»¹ sÆ°",
+    "modeOfStudy":  "fulltime",
+    "modeOfDelivery":  [
+                           "situated"
+                       ],
+    "duration":  "4,5 nÄm",
+    "firstStartDate":  "2023-06-06T00:00:00.000Z",
+    "levelOfQualification":  "6",
+    "level":  "bachelor",
+    "sector":  "ÄÃ o táº¡o chÃ­nh quy",
+    "fieldsOfStudy":  "Máº¡ng mÃ¡y tÃ­nh",
+    "enrollment":  [
+                       {
+                           "language":  "vi-VN",
+                           "value":  "HTQL"
+                       }
+                   ],
+    "resources":  [
+                      "ThÆ° viá»n trÆ°á»ng CNTT"
+                  ],
+    "learningOutcomes":  [
+                             [
+                                 {
+                                     "language":  "vi-VN",
+                                     "value":  "CÃ³ kiáº¿n thá»©c cÆ¡ báº£n vá» máº¡ng"
+                                 }
+                             ]
+                         ],
+    "assessment":  [
+                       {
+                           "language":  "vi-VN",
+                           "value":  "khÃ³"
+                       }
+                   ],
+    "admissionRequirements":  [
+                                  {
+                                      "language":  "vi-VN",
+                                      "value":  "Äáº­u kÃ¬ thi xÃ©t tuyá»n"
+                                  }
+                              ],
+    "qualificationRequirements":  [
+                                      {
+                                          "language":  "vi-VN",
+                                          "value":  "cÆ¡ báº£n"
+                                      }
+                                  ],
+    "link":  "",
+    "educationSpecification":  "dccce330-7d67-325b-eaa4-4539a1d7c53d",
+    "otherCodes":  [
+                       {
+                           "codeType":  "legacyCode",
+                           "code":  "qwe123"
+                       },
+                       {
+                           "codeType":  "liferayId",
+                           "code":  "38310"
+                       }
+                   ],
+    "addresses":  [
+                      {
+                          "addressType":  "visit",
+                          "street":  "Ä.Cá»ng DHCT",
+                          "streetNumber":  "2",
+                          "additional":  [
+                                             {
+                                                 "language":  "vi-VN",
+                                                 "value":  "XuÃ¢n khÃ¡nh, Ninh kiá»u"
+                                             },
+                                             {
+                                                 "language":  "vi-VN-hamlet",
+                                                 "value":  "TP Cáº§n ThÆ¡"
+                                             }
+                                         ],
+                          "postalCode":  "CICT",
+                          "city":  "Cáº§n ThÆ¡",
+                          "countryCode":  "VN",
+                          "geolocation":  {
+                                              "latitude":  10.031106898974375,
+                                              "longitude":  105.76928053667469
+                                          },
+                          "ext":  {
+
+                                  }
+                      }
+                  ],
+    "children":  [
+
+                 ],
+    "coordinators":  [
+
+                     ],
+    "organization":  "23dc2206-3608-6edf-7783-3c3086e98f78",
+    "consumers":  [
+
+                  ],
+    "ext":  {
+
+            },
+    "validFrom":  "2019-11-09T00:00:00.000Z",
+    "validTo":  "2025-11-09T00:00:00.000Z",
+    "timelineOverrides":  [
+                              {
+                                  "validFrom":  "2023-06-06T00:00:00.000Z",
+                                  "validTo":  "2025-12-12T00:00:00.000Z",
+                                  "program":  {
+                                                  "programId":  "cfad61a2-8f5b-629a-e908-72bdfa7c9242",
+                                                  "primaryCode":  {
+                                                                      "codeType":  "identifier",
+                                                                      "code":  "qwe123"
+                                                                  },
+                                                  "programType":  "program",
+                                                  "name":  [
+                                                               {
+                                                                   "language":  "vi-VN",
+                                                                   "value":  "ChÆ°Æ¡ng trÃ¬nh MMT \u0026 TTDL K47"
+                                                               }
+                                                           ],
+                                                  "abbreviation":  "MMT \u0026 TTDL",
+                                                  "description":  [
+                                                                      {
+                                                                          "language":  "vi-VN",
+                                                                          "value":  "Máº¡ng mÃ¡y tÃ­nh vÃ  TT dá»¯ liá»u K47"
+                                                                      }
+                                                                  ],
+                                                  "teachingLanguage":  "VN",
+                                                  "studyLoad":  {
+                                                                    "studyLoadUnit":  "TÃ­n chá»",
+                                                                    "value":  "156"
+                                                                },
+                                                  "qualificationAwarded":  "Ká»¹ sÆ°",
+                                                  "modeOfStudy":  "fulltime",
+                                                  "modeOfDelivery":  [
+                                                                         "situated"
+                                                                     ],
+                                                  "duration":  "4,5 nÄm",
+                                                  "firstStartDate":  "2023-06-06T00:00:00.000Z",
+                                                  "levelOfQualification":  "6",
+                                                  "level":  "bachelor",
+                                                  "sector":  "ÄÃ o táº¡o chÃ­nh quy",
+                                                  "fieldsOfStudy":  "Máº¡ng mÃ¡y tÃ­nh",
+                                                  "enrollment":  [
+                                                                     {
+                                                                         "language":  "vi-VN",
+                                                                         "value":  "HTQL"
+                                                                     }
+                                                                 ],
+                                                  "resources":  [
+                                                                    "ThÆ° viá»n trÆ°á»ng CNTT"
+                                                                ],
+                                                  "learningOutcomes":  [
+                                                                           [
+                                                                               {
+                                                                                   "language":  "vi-VN",
+                                                                                   "value":  "CÃ³ kiáº¿n thá»©c cÆ¡ báº£n vá» máº¡ng"
+                                                                               }
+                                                                           ]
+                                                                       ],
+                                                  "assessment":  [
+                                                                     {
+                                                                         "language":  "vi-VN",
+                                                                         "value":  "khÃ³"
+                                                                     }
+                                                                 ],
+                                                  "admissionRequirements":  [
+                                                                                {
+                                                                                    "language":  "vi-VN",
+                                                                                    "value":  "Äáº­u kÃ¬ thi xÃ©t tuyá»n"
+                                                                                }
+                                                                            ],
+                                                  "qualificationRequirements":  [
+                                                                                    {
+                                                                                        "language":  "vi-VN",
+                                                                                        "value":  "cÆ¡ báº£n"
+                                                                                    }
+                                                                                ],
+                                                  "link":  "",
+                                                  "educationSpecification":  "dccce330-7d67-325b-eaa4-4539a1d7c53d",
+                                                  "otherCodes":  [
+                                                                     {
+                                                                         "codeType":  "legacyCode",
+                                                                         "code":  "qwe123"
+                                                                     },
+                                                                     {
+                                                                         "codeType":  "liferayId",
+                                                                         "code":  "38310"
+                                                                     }
+                                                                 ],
+                                                  "addresses":  [
+                                                                    {
+                                                                        "addressType":  "visit",
+                                                                        "street":  "Ä.Cá»ng DHCT",
+                                                                        "streetNumber":  "2",
+                                                                        "additional":  [
+                                                                                           {
+                                                                                               "language":  "vi-VN",
+                                                                                               "value":  "XuÃ¢n khÃ¡nh, Ninh kiá»u"
+                                                                                           },
+                                                                                           {
+                                                                                               "language":  "vi-VN-hamlet",
+                                                                                               "value":  "TP Cáº§n ThÆ¡"
+                                                                                           }
+                                                                                       ],
+                                                                        "postalCode":  "CICT",
+                                                                        "city":  "Cáº§n ThÆ¡",
+                                                                        "countryCode":  "VN",
+                                                                        "geolocation":  {
+                                                                                            "latitude":  10.031106898974375,
+                                                                                            "longitude":  105.76928053667469
+                                                                                        },
+                                                                        "ext":  {
+
+                                                                                }
+                                                                    }
+                                                                ],
+                                                  "children":  [
+
+                                                               ],
+                                                  "coordinators":  [
+
+                                                                   ],
+                                                  "organization":  "23dc2206-3608-6edf-7783-3c3086e98f78",
+                                                  "consumers":  [
+
+                                                                ],
+                                                  "ext":  {
+
+                                                          },
+                                                  "validFrom":  "2019-11-09T00:00:00.000Z",
+                                                  "validTo":  "2025-11-09T00:00:00.000Z"
+                                              }
+                              }
+                          ]
+}

@@ -27,11 +27,28 @@ public class RoomsController {
     /**
      * GET http://localhost:9091/api/ooapi/rooms
      * Trả về dữ liệu đã chuẩn hóa OOAPI
+     * 
+     * @param primaryCode The primaryCode of the requested item
+     * @param pageSize The number of items per page (default: 10)
+     * @param pageNumber The page number to get (default: 1)
+     * @param consumer Request entities meant for a specific consumer
+     * @param q Filter by items having a name, abbreviation or description containing the given search term
+     * @param roomType Filter by room type
+     * @param sort Sort by one or more attributes (e.g., "name", "-name" for descending)
      */
     @GetMapping(value = "/rooms", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<OOAPIRoomResponse> getRooms() {
+    public Mono<OOAPIRoomResponse> getRooms(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String primaryCode,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer pageSize,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer pageNumber,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String consumer,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String q,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String roomType,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String sort) {
         log.info("=== Received GET request for /api/ooapi/rooms ===");
-        return transformService.transformToOOAPI()
+        log.info("Query params: primaryCode={}, pageSize={}, pageNumber={}, consumer={}, q={}, roomType={}, sort={}",
+                primaryCode, pageSize, pageNumber, consumer, q, roomType, sort);
+        return transformService.transformToOOAPI(primaryCode, pageSize, pageNumber, consumer, q, roomType, sort)
                 .doOnSuccess(response -> log.info("✅ Successfully transformed and returned {} rooms.", response.getItems().size()));
     }
 
@@ -58,7 +75,7 @@ public class RoomsController {
      */
     @GetMapping("/debug/liferay/rooms")
     public Mono<LiferayRoomResponse> debugLiferayRooms() {
-        return liferayService.getRooms();
+        return liferayService.getRooms(null, null, null, null, null);
     }
 
     /**

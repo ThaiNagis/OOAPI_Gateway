@@ -1,0 +1,17 @@
+{
+  "associationId": "test-from-gateway-456",
+  "associationType": "componentOfferingAssociation",
+  "role": "student",
+  "state": "queued",
+  "remoteState": "inProgress",
+  "person": "c9190ef0-7ebf-b885-7e27-139d5ee2ccdb",
+  "offering": "f1bb41f3-920f-8e52-bb00-5ce234330a9e",
+  "result": {
+    "state": "inProgress",
+    "pass": "passed",
+    "comment": "Test from gateway",
+    "score": "9",
+    "resultDate": "2025-11-26",
+    "weight": 10
+  }
+}

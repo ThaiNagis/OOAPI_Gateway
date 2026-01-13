@@ -1,9 +1,15 @@
 server:
-  port: 9092 # Chạy trên cổng khác để tránh xung đột
+  port: 9096 # Chạy trên cổng khác để tránh xung đột 9096
 
 spring:
   application:
     name: education-specification-gateway
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      adjust-dates-to-context-time-zone: false
+    default-property-inclusion: non_null
 
 # Liferay Configuration
 liferay:
@@ -12,8 +18,60 @@ liferay:
     username: test@liferay.com
     password: 123  # Thay bằng mật khẩu của bạn
 
+# JWT Configuration
+jwt:
+  secret: YourSuperSecretKeyForJWTTokenGenerationMustBeLongEnough12345678901234567890
+  expiration: 86400000  # 24 hours in milliseconds
+
+# Security Configuration
+security:
+  rate-limit:
+    capacity: 100  # Maximum requests
+    refill-tokens: 100  # Tokens to refill
+    refill-duration: 60  # Duration in seconds
+  allowed-origins:
+    - http://localhost:3000
+    - http://localhost:9090
+
 # Logging
 logging:
   level:
     root: INFO
-    vn.edu.ctu.education_specification_gateway: DEBUG # Bật DEBUG để xem log chi tiết
+    vn.edu.ctu.education_specification_gateway: DEBUG
+    vn.edu.ctu.education_specification_gateway.security: TRACE
+    org.springframework.security: DEBUG
+    org.springframework.security.web: DEBUG
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n"
+
+# Actuator - Management & Monitoring Endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        # Expose tất cả endpoints quan trọng cho quản trị
+        include: health,info,gateway,metrics,env,loggers,mappings
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always  # Hiển thị chi tiết health
+    gateway:
+      enabled: true  # Enable gateway management endpoints
+  simple:
+    metrics:
+      export:
+        enabled: true
+
+# Application Info - Hiển thị trong /actuator/info
+info:
+  app:
+    name: Education Specification OOAPI Gateway
+    description: API Gateway for transforming Liferay Education Specification APIs to OOAPI format
+    version: 0.0.1-SNAPSHOT
+    author: CTU Team
+  gateway:
+    features:
+      - OOAPI Transformation
+      - JWT Authentication
+      - Rate Limiting
+      - Actuator REST API

@@ -1,0 +1,22 @@
+server:
+  port: 9092 # Port cho association gateway 9092
+
+spring:
+  application:
+    name: association-ooapi-gateway
+
+# Liferay Configuration
+liferay:
+  base-url: http://172.16.40.186:8080
+  auth:
+    username: test@liferay.com
+    password: admin 
+
+# Logging
+logging:
+  level:
+    root: INFO
+    vn.edu.ctu.association_gateway: DEBUG
+    vn.edu.ctu.association_gateway.service.TransformService: DEBUG
+    vn.edu.ctu.association_gateway.service.LiferayService: DEBUG
+    org.springframework.web.reactive.function.client: DEBUG

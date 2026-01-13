@@ -1,0 +1,30 @@
+server:
+  port: 9011 #9103
+
+
+spring:
+  application:
+    name: person-gateway
+
+# Liferay Configuration
+liferay:
+  base-url: http://172.16.40.186:8080
+  auth:
+    username: test@liferay.com
+    password: admin
+
+# Logging
+logging:
+  level:
+    root: INFO
+    vn.edu.ctu.person_gateway: DEBUG
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    gateway:
+      enabled: true

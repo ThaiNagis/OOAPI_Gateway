@@ -1,0 +1,319 @@
+### Main OOAPI Gateway - Complete Test Requests
+### Base URL: http://localhost:8888
+### Updated: 2025-11-29
+
+##############################################
+# GATEWAY INFORMATION ENDPOINTS
+##############################################
+
+### Get Gateway Info
+GET http://localhost:8888/gateway/info
+Accept: application/json
+
+### Get All Routes
+GET http://localhost:8888/gateway/routes
+Accept: application/json
+
+### Get Gateway Health
+GET http://localhost:8888/gateway/health
+Accept: application/json
+
+### Get All Endpoints
+GET http://localhost:8888/gateway/endpoints
+Accept: application/json
+
+##############################################
+# ACTUATOR ENDPOINTS
+##############################################
+
+### Actuator - All Endpoints
+GET http://localhost:8888/actuator
+Accept: application/json
+
+### Actuator - Health
+GET http://localhost:8888/actuator/health
+Accept: application/json
+
+### Actuator - Gateway Routes
+GET http://localhost:8888/actuator/gateway/routes
+Accept: application/json
+
+##############################################
+# OOAPI COMPONENTS ENDPOINTS (Port 9097)
+##############################################
+
+### Get Component by ID
+GET http://localhost:8888/api/ooapi/components/38983
+Accept: application/json
+
+### Get Component by ERC
+GET http://localhost:8888/api/ooapi/components/27cf0627-23b8-648a-d489-639d4dc9dc77
+Accept: application/json
+
+### Get Component Offerings
+GET http://localhost:8888/api/ooapi/components/38983/offerings?pageSize=20&pageNumber=1
+Accept: application/json
+
+##############################################
+# OOAPI COURSES ENDPOINTS (Port 9096)
+##############################################
+
+### Get All Courses
+GET http://localhost:8888/api/ooapi/courses
+Accept: application/json
+
+### Get Courses with Pagination
+GET http://localhost:8888/api/ooapi/courses?pageSize=20&pageNumber=1
+Accept: application/json
+
+### Get Course by ID
+GET http://localhost:8888/api/ooapi/courses/123
+Accept: application/json
+
+### Get Course Components
+GET http://localhost:8888/api/ooapi/courses/123/components
+Accept: application/json
+
+### Get Course Offerings
+GET http://localhost:8888/api/ooapi/courses/123/offerings
+Accept: application/json
+
+### Search Courses
+GET http://localhost:8888/api/ooapi/courses?q=mathematics&pageSize=10
+Accept: application/json
+
+##############################################
+# OOAPI PROGRAMS ENDPOINTS (Port 9102)
+##############################################
+
+### Get All Programs
+GET http://localhost:8888/api/ooapi/programs
+Accept: application/json
+
+### Get Programs with Pagination
+GET http://localhost:8888/api/ooapi/programs?pageSize=20&pageNumber=1
+Accept: application/json
+
+### Get Program by ID
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456
+Accept: application/json
+
+### Get Program with Timeline Overrides
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456?returnTimelineOverrides=true
+Accept: application/json
+
+### Get Nested Programs
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456/programs
+Accept: application/json
+
+### Get Program Courses
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456/courses?pageSize=10
+Accept: application/json
+
+### Get Program Offerings
+GET http://localhost:8888/api/ooapi/programs/abc-123-def-456/offerings?pageSize=10
+Accept: application/json
+
+### Search Programs
+GET http://localhost:8888/api/ooapi/programs?q=engineering&programType=bachelor
+Accept: application/json
+
+##############################################
+# OOAPI ACADEMIC SESSIONS ENDPOINTS (Port 9010)
+##############################################
+
+### Get All Academic Sessions
+GET http://localhost:8888/api/ooapi/academic-sessions
+Accept: application/json
+
+### Get Academic Sessions with Pagination
+GET http://localhost:8888/api/ooapi/academic-sessions?pageSize=20&pageNumber=1
+Accept: application/json
+
+### Get Academic Sessions by Type
+GET http://localhost:8888/api/ooapi/academic-sessions?academicSessionType=semester
+Accept: application/json
+
+### Get Academic Sessions by Year
+GET http://localhost:8888/api/ooapi/academic-sessions?year=2024
+Accept: application/json
+
+### Get Academic Session by ID
+GET http://localhost:8888/api/ooapi/academic-sessions/123
+Accept: application/json
+
+### Get Academic Session by ERC
+GET http://localhost:8888/api/ooapi/academic-sessions/abc-def-456
+Accept: application/json
+
+### Get Academic Session Offerings
+GET http://localhost:8888/api/ooapi/academic-sessions/123/offerings
+Accept: application/json
+
+### Get Academic Session Offerings with Filters
+GET http://localhost:8888/api/ooapi/academic-sessions/123/offerings?pageSize=10&teachingLanguage=eng&resultExpected=true
+Accept: application/json
+
+### Get Academic Session Offerings with Date Filters
+GET http://localhost:8888/api/ooapi/academic-sessions/123/offerings?since=2024-01-01&until=2024-12-31
+Accept: application/json
+
+##############################################
+# OOAPI BUILDINGS ENDPOINTS (Port 9090)
+##############################################
+
+### Get All Buildings
+GET http://localhost:8888/api/ooapi/buildings
+Accept: application/json
+
+### Get Buildings with Pagination
+GET http://localhost:8888/api/ooapi/buildings?pageSize=20&pageNumber=1
+Accept: application/json
+
+### Search Buildings
+GET http://localhost:8888/api/ooapi/buildings?q=library&sort=name
+Accept: application/json
+
+### Get Building by ID
+GET http://localhost:8888/api/ooapi/buildings/building-001
+Accept: application/json
+
+### Get Building by ERC
+GET http://localhost:8888/api/ooapi/buildings/abc-def-789
+Accept: application/json
+
+### Get Building Rooms
+GET http://localhost:8888/api/ooapi/buildings/building-001/rooms
+Accept: application/json
+
+### Get Building Rooms with Filters
+GET http://localhost:8888/api/ooapi/buildings/building-001/rooms?pageSize=10&roomType=lecture%20hall
+Accept: application/json
+
+### Search Building Rooms
+GET http://localhost:8888/api/ooapi/buildings/building-001/rooms?q=lab&sort=name
+Accept: application/json
+
+##############################################
+# OOAPI EDUCATION SPECIFICATIONS ENDPOINTS (Port 9092)
+##############################################
+
+### Get All Education Specifications
+GET http://localhost:8888/api/ooapi/educationspecifications
+Accept: application/json
+
+### Get Education Specifications with Pagination
+GET http://localhost:8888/api/ooapi/educationspecifications?pageSize=20&pageNumber=1
+Accept: application/json
+
+### Get Education Specifications by Type
+GET http://localhost:8888/api/ooapi/educationspecifications?educationSpecificationType=program
+Accept: application/json
+
+### Search Education Specifications
+GET http://localhost:8888/api/ooapi/educationspecifications?q=computer&sort=name
+Accept: application/json
+
+### Get Education Specification by ID
+GET http://localhost:8888/api/ooapi/educationspecifications/123
+Accept: application/json
+
+### Get Education Specification by ERC
+GET http://localhost:8888/api/ooapi/education-specifications/abc-def-123
+Accept: application/json
+
+### Get Nested Education Specifications
+GET http://localhost:8888/api/ooapi/education-specifications/abc-def-123/education-specifications
+Accept: application/json
+
+### Get Education Specification Courses
+GET http://localhost:8888/api/ooapi/education-specifications/abc-def-123/courses
+Accept: application/json
+
+### Get Education Specification Courses with Filters
+GET http://localhost:8888/api/ooapi/education-specifications/abc-def-123/courses?pageSize=10&level=bachelor
+Accept: application/json
+
+### Get Education Specification Programs
+GET http://localhost:8888/api/ooapi/education-specifications/abc-def-123/programs
+Accept: application/json
+
+### Get Education Specification Programs with Filters
+GET http://localhost:8888/api/ooapi/education-specifications/abc-def-123/programs?pageSize=10&programType=bachelor
+Accept: application/json
+
+##############################################
+# ADVANCED QUERIES - CROSS SERVICE
+##############################################
+
+### Complex Course Query
+GET http://localhost:8888/api/ooapi/courses?primaryCode=CS101&pageSize=10&pageNumber=1&q=introduction&teachingLanguage=eng&level=bachelor&modeOfDelivery=online&sort=name
+Accept: application/json
+
+### Complex Program Query
+GET http://localhost:8888/api/ooapi/programs?pageSize=20&consumer=student-portal&q=computer&teachingLanguage=eng&programType=bachelor&qualificationAwarded=BSc&levelOfQualification=6&sort=name
+Accept: application/json
+
+### Complex Academic Session Query
+GET http://localhost:8888/api/ooapi/academic-sessions?pageSize=10&academicSessionType=semester&year=2024&sort=startDate
+Accept: application/json
+
+### Complex Building Query
+GET http://localhost:8888/api/ooapi/buildings?q=science&pageSize=20&sort=name
+Accept: application/json
+
+### Complex Education Specification Query
+GET http://localhost:8888/api/ooapi/educationspecifications?pageSize=10&educationSpecificationType=program&q=engineering&sort=name
+Accept: application/json
+
+##############################################
+# PERFORMANCE TESTS
+##############################################
+
+### Large Page Size - Courses
+GET http://localhost:8888/api/ooapi/courses?pageSize=100&pageNumber=1
+Accept: application/json
+
+### Large Page Size - Programs
+GET http://localhost:8888/api/ooapi/programs?pageSize=100&pageNumber=1
+Accept: application/json
+
+### Large Page Size - Academic Sessions
+GET http://localhost:8888/api/ooapi/academic-sessions?pageSize=100&pageNumber=1
+Accept: application/json
+
+### Large Page Size - Buildings
+GET http://localhost:8888/api/ooapi/buildings?pageSize=100&pageNumber=1
+Accept: application/json
+
+### Large Page Size - Education Specifications
+GET http://localhost:8888/api/ooapi/educationspecifications?pageSize=100&pageNumber=1
+Accept: application/json
+
+##############################################
+# ERROR HANDLING TESTS
+##############################################
+
+### Test Not Found - Invalid Component ID
+GET http://localhost:8888/api/ooapi/components/99999999
+Accept: application/json
+
+### Test Not Found - Invalid Course ID
+GET http://localhost:8888/api/ooapi/courses/invalid-id-12345
+Accept: application/json
+
+### Test Not Found - Invalid Program ID
+GET http://localhost:8888/api/ooapi/programs/non-existent-program
+Accept: application/json
+
+### Test Not Found - Invalid Academic Session
+GET http://localhost:8888/api/ooapi/academic-sessions/invalid-session
+Accept: application/json
+
+### Test Not Found - Invalid Building
+GET http://localhost:8888/api/ooapi/buildings/non-existent-building
+Accept: application/json
+
+### Test Not Found - Invalid Education Specification
+GET http://localhost:8888/api/ooapi/educationspecifications/999999
+Accept: application/json

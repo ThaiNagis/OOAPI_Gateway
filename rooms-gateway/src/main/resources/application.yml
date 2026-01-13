@@ -1,5 +1,5 @@
 server:
-  port: 9091 # Chạy trên cổng khác để tránh xung đột với buildings-gateway
+  port: 9013 # Chạy trên cổng khác để tránh xung đột với buildings-gateway  90911
 
 spring:
   application:

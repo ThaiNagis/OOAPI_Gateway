@@ -1,0 +1,836 @@
+server:
+  port: 8888 # Main OOAPI Gateway chạy trên cổng 8888
+
+spring:
+  application:
+    name: main-ooapi-gateway
+  
+  cloud:
+    gateway:
+      # Cấu hình routes cho từng microservice
+      routes:
+        # ==================== COMPONENTS ROUTES ====================
+        # Component Gateway chạy trên port 9097
+        - id: component-offerings
+          uri: http://localhost:9097
+          predicates:
+            - Path=/api/ooapi/components/{componentId}/offerings
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: component-gateway
+          order: 1
+          metadata:
+            service: component-gateway
+            description: Get offerings for a specific component
+        
+        - id: component-by-id
+          uri: http://localhost:9097
+          predicates:
+            - Path=/api/ooapi/components/{componentId}
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: component-gateway
+          order: 2
+          metadata:
+            service: component-gateway
+            description: Get component by ID or ERC
+        
+        # ==================== COURSES ROUTES ====================
+        # Courses Gateway chạy trên port 9096
+        - id: course-offerings
+          uri: http://localhost:9096
+          predicates:
+            - Path=/api/ooapi/courses/{courseId}/offerings
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: courses-gateway
+          order: 3
+          metadata:
+            service: courses-gateway
+            description: Get offerings for a specific course
+        
+        - id: course-components
+          uri: http://localhost:9096
+          predicates:
+            - Path=/api/ooapi/courses/{courseId}/components
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: courses-gateway
+          order: 4
+          metadata:
+            service: courses-gateway
+            description: Get components for a specific course
+        
+        - id: course-by-id
+          uri: http://localhost:9096
+          predicates:
+            - Path=/api/ooapi/courses/{courseId}
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: courses-gateway
+          order: 5
+          metadata:
+            service: courses-gateway
+            description: Get course by ID or ERC
+        
+        - id: courses-list
+          uri: http://localhost:9096
+          predicates:
+            - Path=/api/ooapi/courses
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: courses-gateway
+          order: 6
+          metadata:
+            service: courses-gateway
+            description: List all courses with filters
+        
+        # ==================== PROGRAMS ROUTES ====================
+        # Program Gateway chạy trên port 9102
+        - id: program-offerings
+          uri: http://localhost:9102
+          predicates:
+            - Path=/api/ooapi/programs/{programId}/offerings
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: program-gateway
+          order: 7
+          metadata:
+            service: program-gateway
+            description: Get offerings for a specific program
+        
+        - id: program-courses
+          uri: http://localhost:9102
+          predicates:
+            - Path=/api/ooapi/programs/{programId}/courses
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: program-gateway
+          order: 8
+          metadata:
+            service: program-gateway
+            description: Get courses for a specific program
+        
+        - id: program-nested-programs
+          uri: http://localhost:9102
+          predicates:
+            - Path=/api/ooapi/programs/{programId}/programs
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: program-gateway
+          order: 9
+          metadata:
+            service: program-gateway
+            description: Get nested programs for a specific program
+        
+        - id: program-by-id
+          uri: http://localhost:9102
+          predicates:
+            - Path=/api/ooapi/programs/{programId}
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: program-gateway
+          order: 10
+          metadata:
+            service: program-gateway
+            description: Get program by ID or ERC
+        
+        - id: programs-list
+          uri: http://localhost:9102
+          predicates:
+            - Path=/api/ooapi/programs
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: program-gateway
+          order: 11
+          metadata:
+            service: program-gateway
+            description: List all programs with filters
+        
+        # ==================== ACADEMIC SESSIONS ROUTES ====================
+        # Academic Sessions Gateway chạy trên port 9010
+        - id: academic-session-offerings
+          uri: http://localhost:9010
+          predicates:
+            - Path=/api/ooapi/academic-sessions/{academicSessionId}/offerings
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: academic-sessions-gateway
+          order: 12
+          metadata:
+            service: academic-sessions-gateway
+            description: Get offerings for a specific academic session
+        
+        - id: academic-session-by-id
+          uri: http://localhost:9010
+          predicates:
+            - Path=/api/ooapi/academic-sessions/{academicSessionId}
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: academic-sessions-gateway
+          order: 13
+          metadata:
+            service: academic-sessions-gateway
+            description: Get academic session by ID
+        
+        - id: academic-sessions-list
+          uri: http://localhost:9010
+          predicates:
+            - Path=/api/ooapi/academic-sessions
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: academic-sessions-gateway
+          order: 14
+          metadata:
+            service: academic-sessions-gateway
+            description: List all academic sessions with filters
+        
+        # ==================== BUILDINGS ROUTES ====================
+        # Buildings Gateway chạy trên port 9090
+        - id: building-rooms
+          uri: http://localhost:9090
+          predicates:
+            - Path=/api/ooapi/buildings/{buildingId}/rooms
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: buildings-gateway
+          order: 15
+          metadata:
+            service: buildings-gateway
+            description: Get rooms for a specific building
+        
+        - id: building-by-id
+          uri: http://localhost:9090
+          predicates:
+            - Path=/api/ooapi/buildings/{buildingId}
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: buildings-gateway
+          order: 16
+          metadata:
+            service: buildings-gateway
+            description: Get building by ID
+        
+        - id: buildings-list
+          uri: http://localhost:9090
+          predicates:
+            - Path=/api/ooapi/buildings
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: buildings-gateway
+          order: 17
+          metadata:
+            service: buildings-gateway
+            description: List all buildings with filters
+        
+        # ==================== EDUCATION SPECIFICATION ROUTES ====================
+        # Education Specification Gateway chạy trên port 9092
+        - id: eduspec-programs
+          uri: http://localhost:9092
+          predicates:
+            - Path=/api/ooapi/education-specifications/{educationSpecificationId}/programs
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: education-specification-gateway
+          order: 18
+          metadata:
+            service: education-specification-gateway
+            description: Get programs for an education specification
+        
+        - id: eduspec-courses
+          uri: http://localhost:9092
+          predicates:
+            - Path=/api/ooapi/education-specifications/{educationSpecificationId}/courses
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: education-specification-gateway
+          order: 19
+          metadata:
+            service: education-specification-gateway
+            description: Get courses for an education specification
+        
+        - id: eduspec-nested
+          uri: http://localhost:9092
+          predicates:
+            - Path=/api/ooapi/education-specifications/{educationSpecificationId}/education-specifications
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: education-specification-gateway
+          order: 20
+          metadata:
+            service: education-specification-gateway
+            description: Get nested education specifications
+        
+        - id: eduspec-by-erc
+          uri: http://localhost:9092
+          predicates:
+            - Path=/api/ooapi/education-specifications/{educationSpecificationId}
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: education-specification-gateway
+          order: 21
+          metadata:
+            service: education-specification-gateway
+            description: Get education specification by ERC
+        
+        - id: eduspec-by-id
+          uri: http://localhost:9092
+          predicates:
+            - Path=/api/ooapi/educationspecifications/{id}
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: education-specification-gateway
+          order: 22
+          metadata:
+            service: education-specification-gateway
+            description: Get education specification by ID
+        
+        - id: eduspec-list
+          uri: http://localhost:9092
+          predicates:
+            - Path=/api/ooapi/educationspecifications
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: education-specification-gateway
+          order: 23
+          metadata:
+            service: education-specification-gateway
+            description: List all education specifications with filters
+        
+        # ==================== GROUPS ROUTES ====================
+        # Group Gateway chạy trên port 9098
+        - id: group-persons
+          uri: http://localhost:9098
+          predicates:
+            - Path=/api/ooapi/groups/{groupId}/persons
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: group-gateway
+          order: 24
+          metadata:
+            service: group-gateway
+            description: Get persons for a specific group
+        
+        - id: group-by-id
+          uri: http://localhost:9098
+          predicates:
+            - Path=/api/ooapi/groups/{groupId}
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: group-gateway
+          order: 25
+          metadata:
+            service: group-gateway
+            description: Get group by ID or ERC
+        
+        - id: groups-list
+          uri: http://localhost:9098
+          predicates:
+            - Path=/api/ooapi/groups
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: group-gateway
+          order: 26
+          metadata:
+            service: group-gateway
+            description: List all groups with filters
+        
+        # ==================== NEWS FEEDS ROUTES ====================
+        # News Gateway chạy trên port 9093
+        - id: news-feed-items
+          uri: http://localhost:9093
+          predicates:
+            - Path=/api/ooapi/news-feeds/{newsFeedId}/news-items
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: news-gateway
+          order: 27
+          metadata:
+            service: news-gateway
+            description: Get news items for a specific news feed
+        
+        - id: news-feed-by-id
+          uri: http://localhost:9093
+          predicates:
+            - Path=/api/ooapi/news-feeds/{newsFeedId}
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: news-gateway
+          order: 28
+          metadata:
+            service: news-gateway
+            description: Get news feed by ID or ERC
+        
+        - id: news-feeds-list
+          uri: http://localhost:9093
+          predicates:
+            - Path=/api/ooapi/news-feeds
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: news-gateway
+          order: 29
+          metadata:
+            service: news-gateway
+            description: List all news feeds with filters
+        
+        - id: news-item-by-id
+          uri: http://localhost:9093
+          predicates:
+            - Path=/api/ooapi/news-items/{newsItemId}
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: news-gateway
+          order: 30
+          metadata:
+            service: news-gateway
+            description: Get news item by ID or ERC
+        
+        # ==================== OFFERINGS ROUTES ====================
+        # Offering Gateway chạy trên port 9099
+        - id: offering-associations
+          uri: http://localhost:9099
+          predicates:
+            - Path=/api/ooapi/offerings/{offeringId}/associations
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: offering-gateway
+          order: 31
+          metadata:
+            service: offering-gateway
+            description: Get associations for a specific offering
+        
+        - id: offering-groups
+          uri: http://localhost:9099
+          predicates:
+            - Path=/api/ooapi/offerings/{offeringId}/groups
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: offering-gateway
+          order: 32
+          metadata:
+            service: offering-gateway
+            description: Get groups for a specific offering
+        
+        - id: offering-by-id
+          uri: http://localhost:9099
+          predicates:
+            - Path=/api/ooapi/offerings/{offeringId}
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: offering-gateway
+          order: 33
+          metadata:
+            service: offering-gateway
+            description: Get offering by ID or ERC
+        
+        # ==================== ORGANIZATIONS ROUTES ====================
+        # Organization Gateway chạy trên port 9100
+        - id: organization-education-specifications
+          uri: http://localhost:9100
+          predicates:
+            - Path=/api/ooapi/organizations/{organizationId}/education-specifications
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: organization-gateway
+          order: 34
+          metadata:
+            service: organization-gateway
+            description: Get education specifications for an organization
+        
+        - id: organization-groups
+          uri: http://localhost:9100
+          predicates:
+            - Path=/api/ooapi/organizations/{organizationId}/groups
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: organization-gateway
+          order: 35
+          metadata:
+            service: organization-gateway
+            description: Get groups for an organization
+        
+        - id: organization-offerings
+          uri: http://localhost:9100
+          predicates:
+            - Path=/api/ooapi/organizations/{organizationId}/offerings
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: organization-gateway
+          order: 36
+          metadata:
+            service: organization-gateway
+            description: Get offerings for an organization
+        
+        - id: organization-components
+          uri: http://localhost:9100
+          predicates:
+            - Path=/api/ooapi/organizations/{organizationId}/components
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: organization-gateway
+          order: 37
+          metadata:
+            service: organization-gateway
+            description: Get components for an organization
+        
+        - id: organization-courses
+          uri: http://localhost:9100
+          predicates:
+            - Path=/api/ooapi/organizations/{organizationId}/courses
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: organization-gateway
+          order: 38
+          metadata:
+            service: organization-gateway
+            description: Get courses for an organization
+        
+        - id: organization-programs
+          uri: http://localhost:9100
+          predicates:
+            - Path=/api/ooapi/organizations/{organizationId}/programs
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: organization-gateway
+          order: 39
+          metadata:
+            service: organization-gateway
+            description: Get programs for an organization
+        
+        - id: organization-by-id
+          uri: http://localhost:9100
+          predicates:
+            - Path=/api/ooapi/organizations/{organizationId}
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: organization-gateway
+          order: 40
+          metadata:
+            service: organization-gateway
+            description: Get organization by ID
+        
+        - id: organizations-list
+          uri: http://localhost:9100
+          predicates:
+            - Path=/api/ooapi/organizations
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: organization-gateway
+          order: 41
+          metadata:
+            service: organization-gateway
+            description: List all organizations with filters
+        
+        # ==================== PERSONS ROUTES ====================
+        # Person Gateway chạy trên port 9103
+        - id: person-groups
+          uri: http://localhost:9103
+          predicates:
+            - Path=/api/ooapi/persons/{personId}/groups
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: person-gateway
+          order: 42
+          metadata:
+            service: person-gateway
+            description: Get groups for a person
+        
+        - id: person-associations
+          uri: http://localhost:9103
+          predicates:
+            - Path=/api/ooapi/persons/{personId}/associations
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: person-gateway
+          order: 43
+          metadata:
+            service: person-gateway
+            description: Get associations for a person
+        
+        - id: person-by-id
+          uri: http://localhost:9103
+          predicates:
+            - Path=/api/ooapi/persons/{personId}
+            - Method=GET,POST
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: person-gateway
+          order: 44
+          metadata:
+            service: person-gateway
+            description: Get person by ID or create new person
+        
+        - id: persons-list
+          uri: http://localhost:9103
+          predicates:
+            - Path=/api/ooapi/persons
+            - Method=GET,POST
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: person-gateway
+          order: 45
+          metadata:
+            service: person-gateway
+            description: List all persons or create new person
+        
+        # ==================== ROOMS ROUTES ====================
+        # Room Gateway chạy trên port 9091
+        - id: room-by-id
+          uri: http://localhost:9091
+          predicates:
+            - Path=/api/ooapi/rooms/{roomId}
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: room-gateway
+          order: 46
+          metadata:
+            service: room-gateway
+            description: Get room by ID or ERC
+        
+        - id: rooms-list
+          uri: http://localhost:9091
+          predicates:
+            - Path=/api/ooapi/rooms
+            - Method=GET
+          filters:
+            - name: AddResponseHeader
+              args:
+                name: X-Gateway-Service
+                value: room-gateway
+          order: 47
+          metadata:
+            service: room-gateway
+            description: List all rooms with filters
+      
+      # Global CORS configuration
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: false
+            maxAge: 3600
+      
+      # Default filters áp dụng cho tất cả routes
+      default-filters:
+        - name: AddResponseHeader
+          args:
+            name: X-Gateway-Name
+            value: Main-OOAPI-Gateway
+
+# Gateway Services Configuration
+gateway:
+  services:
+    component:
+      url: http://localhost:9097
+      name: component-gateway
+      description: Gateway for OOAPI Components
+    courses:
+      url: http://localhost:9096
+      name: courses-gateway
+      description: Gateway for OOAPI Courses
+    program:
+      url: http://localhost:9102
+      name: program-gateway
+      description: Gateway for OOAPI Programs
+    academic-sessions:
+      url: http://localhost:9010
+      name: academic-sessions-gateway
+      description: Gateway for OOAPI Academic Sessions
+    buildings:
+      url: http://localhost:9090
+      name: buildings-gateway
+      description: Gateway for OOAPI Buildings
+    education-specification:
+      url: http://localhost:9092
+      name: education-specification-gateway
+      description: Gateway for OOAPI Education Specifications
+    group:
+      url: http://localhost:9098
+      name: group-gateway
+      description: Gateway for OOAPI Groups
+    news:
+      url: http://localhost:9093
+      name: news-gateway
+      description: Gateway for OOAPI News Feeds and News Items
+    offering:
+      url: http://localhost:9099
+      name: offering-gateway
+      description: Gateway for OOAPI Offerings
+    organization:
+      url: http://localhost:9100
+      name: organization-gateway
+      description: Gateway for OOAPI Organizations
+    person:
+      url: http://localhost:9103
+      name: person-gateway
+      description: Gateway for OOAPI Persons
+    room:
+      url: http://localhost:9091
+      name: room-gateway
+      description: Gateway for OOAPI Rooms
+
+# Logging
+logging:
+  level:
+    root: INFO
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.web: DEBUG
+    main_gateway: DEBUG
+
+# Actuator endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+      base-path: /actuator
+  endpoint:
+    gateway:
+      enabled: true
+    health:
+      show-details: always
+    info:
+      enabled: true

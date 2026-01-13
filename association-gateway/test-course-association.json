@@ -1,0 +1,19 @@
+{
+  "associationId": "course-test-final-999",
+  "associationType": "CourseOfferingAssociation",
+  "role": "lecturer",
+  "state": "completed",
+  "remoteState": "completed",
+  "ext": {},
+  "result": {
+    "state": "completed",
+    "pass": "passed",
+    "comment": "Ket qua khoa hoc",
+    "score": "9.0",
+    "resultDate": "2025-11-26",
+    "ext": {},
+    "studyLoad": "143"
+  },
+  "person": "650801df-f4dd-43da-4efa-c954050b8c07",
+  "offering": "f70bb3f6-2844-6582-f2b9-072f70715936"
+}

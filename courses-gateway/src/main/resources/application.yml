@@ -1,0 +1,21 @@
+server:
+  port: 9095 # Chạy trên cổng khác để tránh xung đột 9096
+
+spring:
+  application:
+    name: courses-gateway
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      adjust-dates-to-context-time-zone: false
+    default-property-inclusion: non_null
+
+# Liferay Configuration
+liferay:
+  # base-url: http://localhost:8080
+  base-url: http://172.16.40.186:8080
+  auth:
+    username: test@liferay.com
+    # password: 123  # Thay bằng mật khẩu của bạn
+    password: admin

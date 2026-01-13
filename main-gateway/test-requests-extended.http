@@ -1,0 +1,292 @@
+### ===========================
+### Main Gateway - Extended Tests for New Services
+### Groups, News Feeds, Offerings
+### ===========================
+
+### ===========================
+### 1. GROUPS ENDPOINTS
+### ===========================
+
+### 1.1 Get all groups
+GET http://localhost:8888/api/ooapi/groups
+Accept: application/json
+
+### 1.2 Get all groups with pagination
+GET http://localhost:8888/api/ooapi/groups?pageSize=20&pageNumber=1
+Accept: application/json
+
+### 1.3 Get all groups with search query
+GET http://localhost:8888/api/ooapi/groups?q=engineering&pageSize=10
+Accept: application/json
+
+### 1.4 Get all groups filtered by type
+GET http://localhost:8888/api/ooapi/groups?groupType=learning%20group&pageSize=10
+Accept: application/json
+
+### 1.5 Get all groups with sorting
+GET http://localhost:8888/api/ooapi/groups?sort=name&pageSize=10
+Accept: application/json
+
+### 1.6 Get group by numeric ID
+GET http://localhost:8888/api/ooapi/groups/12345
+Accept: application/json
+
+### 1.7 Get group by ERC
+GET http://localhost:8888/api/ooapi/groups/abc-def-123-456
+Accept: application/json
+
+### 1.8 Get persons in a group (numeric ID)
+GET http://localhost:8888/api/ooapi/groups/12345/persons
+Accept: application/json
+
+### 1.9 Get persons in a group with pagination
+GET http://localhost:8888/api/ooapi/groups/12345/persons?pageSize=20&pageNumber=1
+Accept: application/json
+
+### 1.10 Get persons in a group with search
+GET http://localhost:8888/api/ooapi/groups/12345/persons?q=john&pageSize=10
+Accept: application/json
+
+### 1.11 Get persons in a group filtered by affiliation
+GET http://localhost:8888/api/ooapi/groups/12345/persons?affiliations=student&pageSize=10
+Accept: application/json
+
+### 1.12 Get persons in a group by ERC
+GET http://localhost:8888/api/ooapi/groups/abc-def-123-456/persons?pageSize=10
+Accept: application/json
+
+### ===========================
+### 2. NEWS FEEDS ENDPOINTS
+### ===========================
+
+### 2.1 Get all news feeds
+GET http://localhost:8888/api/ooapi/news-feeds
+Accept: application/json
+
+### 2.2 Get all news feeds with pagination
+GET http://localhost:8888/api/ooapi/news-feeds?pageSize=20&pageNumber=1
+Accept: application/json
+
+### 2.3 Get all news feeds with search query
+GET http://localhost:8888/api/ooapi/news-feeds?q=announcement&pageSize=10
+Accept: application/json
+
+### 2.4 Get all news feeds filtered by type
+GET http://localhost:8888/api/ooapi/news-feeds?newsFeedType=organization&pageSize=10
+Accept: application/json
+
+### 2.5 Get all news feeds with sorting
+GET http://localhost:8888/api/ooapi/news-feeds?sort=name&pageSize=10
+Accept: application/json
+
+### 2.6 Get all news feeds with consumer filter
+GET http://localhost:8888/api/ooapi/news-feeds?consumer=mobile-app&pageSize=10
+Accept: application/json
+
+### 2.7 Get news feed by numeric ID
+GET http://localhost:8888/api/ooapi/news-feeds/12345
+Accept: application/json
+
+### 2.8 Get news feed by ERC
+GET http://localhost:8888/api/ooapi/news-feeds/news-feed-erc-123
+Accept: application/json
+
+### 2.9 Get news items for a news feed (numeric ID)
+GET http://localhost:8888/api/ooapi/news-feeds/12345/news-items
+Accept: application/json
+
+### 2.10 Get news items with pagination
+GET http://localhost:8888/api/ooapi/news-feeds/12345/news-items?pageSize=20&pageNumber=1
+Accept: application/json
+
+### 2.11 Get news items with search
+GET http://localhost:8888/api/ooapi/news-feeds/12345/news-items?q=update&pageSize=10
+Accept: application/json
+
+### 2.12 Get news items filtered by author
+GET http://localhost:8888/api/ooapi/news-feeds/12345/news-items?author=admin&pageSize=10
+Accept: application/json
+
+### 2.13 Get news items with sorting
+GET http://localhost:8888/api/ooapi/news-feeds/12345/news-items?sort=-publishDate&pageSize=10
+Accept: application/json
+
+### 2.14 Get news items by ERC
+GET http://localhost:8888/api/ooapi/news-feeds/news-feed-erc-123/news-items?pageSize=10
+Accept: application/json
+
+### 2.15 Get single news item by numeric ID
+GET http://localhost:8888/api/ooapi/news-items/67890
+Accept: application/json
+
+### 2.16 Get single news item by ERC
+GET http://localhost:8888/api/ooapi/news-items/news-item-erc-456
+Accept: application/json
+
+### ===========================
+### 3. OFFERINGS ENDPOINTS
+### ===========================
+
+### 3.1 Get offering by numeric ID
+GET http://localhost:8888/api/ooapi/offerings/12345
+Accept: application/json
+
+### 3.2 Get offering by ERC
+GET http://localhost:8888/api/ooapi/offerings/offering-erc-789
+Accept: application/json
+
+### 3.3 Get groups for offering (numeric ID)
+GET http://localhost:8888/api/ooapi/offerings/12345/groups
+Accept: application/json
+
+### 3.4 Get groups for offering with pagination
+GET http://localhost:8888/api/ooapi/offerings/12345/groups?pageSize=20&pageNumber=1
+Accept: application/json
+
+### 3.5 Get groups for offering with search
+GET http://localhost:8888/api/ooapi/offerings/12345/groups?q=lab&pageSize=10
+Accept: application/json
+
+### 3.6 Get groups for offering filtered by type
+GET http://localhost:8888/api/ooapi/offerings/12345/groups?groupType=class&pageSize=10
+Accept: application/json
+
+### 3.7 Get groups for offering with sorting
+GET http://localhost:8888/api/ooapi/offerings/12345/groups?sort=name&pageSize=10
+Accept: application/json
+
+### 3.8 Get groups for offering by ERC
+GET http://localhost:8888/api/ooapi/offerings/offering-erc-789/groups?pageSize=10
+Accept: application/json
+
+### 3.9 Get associations for offering (numeric ID)
+GET http://localhost:8888/api/ooapi/offerings/12345/associations
+Accept: application/json
+
+### 3.10 Get associations for offering with pagination
+GET http://localhost:8888/api/ooapi/offerings/12345/associations?pageSize=20&pageNumber=1
+Accept: application/json
+
+### 3.11 Get associations for offering filtered by type
+GET http://localhost:8888/api/ooapi/offerings/12345/associations?associationType=enrollment&pageSize=10
+Accept: application/json
+
+### 3.12 Get associations for offering filtered by role
+GET http://localhost:8888/api/ooapi/offerings/12345/associations?role=student&pageSize=10
+Accept: application/json
+
+### 3.13 Get associations for offering filtered by state
+GET http://localhost:8888/api/ooapi/offerings/12345/associations?state=active&pageSize=10
+Accept: application/json
+
+### 3.14 Get associations for offering filtered by result-state
+GET http://localhost:8888/api/ooapi/offerings/12345/associations?result-state=passed&pageSize=10
+Accept: application/json
+
+### 3.15 Get associations for offering with search
+GET http://localhost:8888/api/ooapi/offerings/12345/associations?q=john&pageSize=10
+Accept: application/json
+
+### 3.16 Get associations for offering with sorting
+GET http://localhost:8888/api/ooapi/offerings/12345/associations?sort=-enrollmentDate&pageSize=10
+Accept: application/json
+
+### 3.17 Get associations for offering by ERC
+GET http://localhost:8888/api/ooapi/offerings/offering-erc-789/associations?pageSize=10
+Accept: application/json
+
+### ===========================
+### 4. COMBINED TESTS
+### ===========================
+
+### 4.1 Get groups with multiple filters
+GET http://localhost:8888/api/ooapi/groups?q=computer&groupType=learning%20group&pageSize=20&sort=name
+Accept: application/json
+
+### 4.2 Get news feeds with multiple filters
+GET http://localhost:8888/api/ooapi/news-feeds?q=science&newsFeedType=program&pageSize=20&sort=-publishDate
+Accept: application/json
+
+### 4.3 Get news items with multiple filters
+GET http://localhost:8888/api/ooapi/news-feeds/12345/news-items?q=exam&author=admin&pageSize=10&sort=-publishDate
+Accept: application/json
+
+### 4.4 Get offering groups with multiple filters
+GET http://localhost:8888/api/ooapi/offerings/12345/groups?q=lab&groupType=class&pageSize=10&sort=startDate
+Accept: application/json
+
+### 4.5 Get offering associations with multiple filters
+GET http://localhost:8888/api/ooapi/offerings/12345/associations?associationType=enrollment&state=active&role=student&pageSize=20
+Accept: application/json
+
+### ===========================
+### 5. PERFORMANCE TESTS
+### ===========================
+
+### 5.1 Large page size - Groups
+GET http://localhost:8888/api/ooapi/groups?pageSize=250&pageNumber=1
+Accept: application/json
+
+### 5.2 Large page size - News Feeds
+GET http://localhost:8888/api/ooapi/news-feeds?pageSize=250&pageNumber=1
+Accept: application/json
+
+### 5.3 Large page size - News Items
+GET http://localhost:8888/api/ooapi/news-feeds/12345/news-items?pageSize=250&pageNumber=1
+Accept: application/json
+
+### 5.4 Large page size - Offering Groups
+GET http://localhost:8888/api/ooapi/offerings/12345/groups?pageSize=250&pageNumber=1
+Accept: application/json
+
+### 5.5 Large page size - Offering Associations
+GET http://localhost:8888/api/ooapi/offerings/12345/associations?pageSize=250&pageNumber=1
+Accept: application/json
+
+### ===========================
+### 6. ERROR HANDLING TESTS
+### ===========================
+
+### 6.1 Get non-existent group
+GET http://localhost:8888/api/ooapi/groups/999999999
+Accept: application/json
+
+### 6.2 Get non-existent news feed
+GET http://localhost:8888/api/ooapi/news-feeds/999999999
+Accept: application/json
+
+### 6.3 Get non-existent news item
+GET http://localhost:8888/api/ooapi/news-items/999999999
+Accept: application/json
+
+### 6.4 Get non-existent offering
+GET http://localhost:8888/api/ooapi/offerings/999999999
+Accept: application/json
+
+### 6.5 Invalid page size (too large)
+GET http://localhost:8888/api/ooapi/groups?pageSize=1000
+Accept: application/json
+
+### 6.6 Invalid page number (zero)
+GET http://localhost:8888/api/ooapi/news-feeds?pageNumber=0
+Accept: application/json
+
+### ===========================
+### 7. GATEWAY VERIFICATION
+### ===========================
+
+### 7.1 Verify gateway info includes new services
+GET http://localhost:8888/gateway/info
+Accept: application/json
+
+### 7.2 Verify gateway health includes new services
+GET http://localhost:8888/gateway/health
+Accept: application/json
+
+### 7.3 Verify gateway endpoints include new services
+GET http://localhost:8888/gateway/endpoints
+Accept: application/json
+
+### 7.4 Verify all routes are loaded
+GET http://localhost:8888/gateway/routes
+Accept: application/json

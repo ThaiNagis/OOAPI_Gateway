@@ -1,0 +1,9 @@
+{
+  "associationId": "test-simple-123",
+  "associationType": "componentOfferingAssociation",
+  "role": "student",
+  "state": "queued",
+  "remoteState": "inProgress",
+  "person": "test-person-erc",
+  "offering": "test-offering-erc"
+}

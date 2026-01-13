@@ -1,0 +1,19 @@
+{
+  "associationId": "course-assistant-2025-002",
+  "associationType": "CourseOfferingAssociation",
+  "role": "teachingAssistant",
+  "state": "completed",
+  "remoteState": "completed",
+  "ext": {},
+  "result": {
+    "state": "completed",
+    "pass": "passed",
+    "comment": "Teaching assistant completed course",
+    "score": "9.0",
+    "resultDate": "2025-11-25",
+    "ext": {},
+    "studyLoad": "156"
+  },
+  "person": "c9190ef0-7ebf-b885-7e27-139d5ee2ccdb",
+  "offering": "f70bb3f6-2844-6582-f2b9-072f70715936"
+}
